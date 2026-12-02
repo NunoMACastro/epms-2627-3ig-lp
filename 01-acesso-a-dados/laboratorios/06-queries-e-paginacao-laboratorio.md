@@ -636,7 +636,7 @@ Confirmas que a cadeia de ligação não está em nenhum ficheiro que vai para o
 
 ### Paragem 8
 
-O passo 6 está guardado no Git, o jogo está parado, e o teu projeto está igual à pasta [fechado-na-escola-passo-06](../../exemplos/acesso-a-dados/fechado-na-escola-passo-06/README.md), o ponto de partida do passo 7. O passo 7 faz-se em Sistemas de Informação, e continua este projeto. Não há envio: o professor vê o passo 6 na sala, no teu projeto, no commit e nas respostas da tabela da fase 7.
+O passo 6 está guardado no Git, o jogo está parado, e o teu projeto está igual à pasta [fechado-na-escola-passo-06](../../exemplos/acesso-a-dados/fechado-na-escola-passo-06/README.md), o ponto de partida do passo 7. O [passo 7](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/laboratorios/06-cookies-e-sessoes-laboratorio.md) faz-se em Sistemas de Informação, e continua este projeto. Não há envio: o professor vê o passo 6 na sala, no teu projeto, no commit e nas respostas da tabela da fase 7.
 
 Pensa antes de continuares: o índice único faz a base recusar uma segunda cena com o mesmo código. O service já recusava, com o 409. Para que serve a base recusar também? A resposta: o service verifica e só depois insere, e entre as duas coisas passa um instante. Dois pedidos ao mesmo tempo podiam passar os dois pela verificação. Com o índice, a base recusa o segundo, aconteça o que acontecer no service.
 
