@@ -1,0 +1,182 @@
+/* src/index.css: o aspeto do editor. Vem pronto, como o estilos.css do jogo,
+   e usa as mesmas cores e a mesma letra: a folha de caderno em cima da mesa.
+   Aqui a luz está acesa, porque é o editor, e não o jogo. */
+
+:root {
+  --noite: #1c2436;
+  --papel: #fdfcf6;
+  --quadricula: #e1e7f0;
+  --margem: #e8a7ac;
+  --texto: #23262d;
+  --tinta: #1f3c96;
+  --tinta-escura: #172d73;
+  --caneta: #b42a2f;
+  --lapis: #5a606b;
+  --letra: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 2rem 0.5rem;
+  box-sizing: border-box;
+  font-family: var(--letra);
+  background: var(--noite);
+}
+
+/* A folha de caderno, com a quadrícula e a margem vermelha. */
+main {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.25rem 2.5rem 2.5rem 5rem;
+  box-sizing: border-box;
+  color: var(--texto);
+  background-color: var(--papel);
+  background-image:
+    linear-gradient(var(--quadricula) 1px, transparent 1px),
+    linear-gradient(90deg, var(--quadricula) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  border-radius: 3px;
+  box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.5);
+}
+
+main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3.75rem;
+  width: 2px;
+  background: var(--margem);
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+/* A lista das cenas, uma por linha, separadas por um tracejado a lápis. */
+ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed #c9ccd2;
+  font-size: 1.1rem;
+}
+
+/* Os botões da página da lista ficam lado a lado, com um pouco de ar. */
+button + button {
+  margin-left: 0.5rem;
+}
+
+button {
+  padding: 0.55rem 1.1rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  color: var(--papel);
+  background: var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--tinta-escura);
+}
+
+button:disabled {
+  color: #9aa0aa;
+  background: transparent;
+  border-color: #c9ccd2;
+  cursor: not-allowed;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: bold;
+}
+
+.ajuda {
+  display: block;
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: normal;
+  color: var(--lapis);
+}
+
+/* As mensagens de erro ficam a vermelho, mas é o texto que diz o que está mal. */
+.erro,
+label strong {
+  display: block;
+  color: var(--caneta);
+}
+
+input,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.55rem 0.7rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  color: var(--texto);
+  background: #fff;
+  border: 1.5px solid #9aa0aa;
+  border-radius: 4px;
+}
+
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+fieldset {
+  max-width: 32rem;
+  margin: 1.5rem 0;
+  padding: 0.5rem 1.25rem 0;
+  border: 1.5px dashed #9aa0aa;
+  border-radius: 6px;
+}
+
+legend {
+  padding: 0 0.4rem;
+  font-style: italic;
+  color: var(--lapis);
+}
+
+form > p:last-child {
+  margin-top: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--caneta);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  main {
+    padding: 1.75rem 1.1rem 2rem 2.6rem;
+  }
+
+  main::before {
+    left: 1.9rem;
+  }
+}

@@ -1,0 +1,25 @@
+/* src/index.css: o aspeto do painel, simples e fácil de ler. */
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  max-width: 40rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+
+label {
+  display: block;
+}
+
+input,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+/* As mensagens de erro ficam a vermelho, mas é o texto que diz o que está mal. */
+.erro,
+label strong {
+  color: #b00020;
+}

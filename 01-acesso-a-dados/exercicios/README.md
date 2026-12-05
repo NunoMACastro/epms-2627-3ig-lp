@@ -14,5 +14,6 @@ Uma ficha não é um laboratório. O [laboratório](../laboratorios/README.md) g
 | 04 API Express e contratos | [ficha](04-api-express-e-contratos-exercicios.md) |
 | 05 Ligação segura, CRUD e regras de domínio | [ficha](05-ligacao-segura-crud-e-regras-de-dominio-exercicios.md) |
 | 06 Queries e paginação | [ficha](06-queries-e-paginacao-exercicios.md) |
+| 07 Integração React e formulários | [ficha](07-integracao-react-e-formularios-exercicios.md) |
 
 ![Rodapé](../../imagens/rodape.png)
