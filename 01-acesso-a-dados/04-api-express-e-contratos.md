@@ -568,6 +568,31 @@ Com o router montado, um pedido começado por `/api/artigos` procura-se no route
 | `/api/artigos/2` | `/2` | `"/:id"`, com o `id` `"2"` | `obter` |
 | `/api/artigos/2/preco` | `/2/preco` | nenhuma | nenhuma: o router passa o pedido à frente |
 
+### As camadas e o nome MVC
+
+Em projetos de outras pessoas, vais encontrar a sigla **MVC**, de Model, View e Controller (modelo, vista e controlador). É uma forma de organizar uma aplicação em três papéis. O jogo Fechado na escola tem os três desde o passo 3, com as páginas feitas em Sistemas de Informação. Rever: [O Express procura os modelos na pasta views](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/04-ejs-e-reutilizacao-no-servidor.md#o-express-procura-os-modelos-na-pasta-views).
+
+| Papel | O que faz | No jogo |
+| --- | --- | --- |
+| Model | Guarda os dados e as regras sobre eles | `src/models/`, `src/repositories/` e `src/services/` |
+| View | Mostra os dados a quem usa a aplicação | os ficheiros EJS da pasta `views/` |
+| Controller | Recebe o pedido, pede os dados ao Model e escolhe a resposta | `src/controllers/` |
+
+```mermaid
+flowchart LR
+    P([pedido]) --> C[Controller]
+    C -->|pede a cena| M[Model]
+    M -->|devolve a cena| C
+    C -->|entrega a cena| V[View]
+    V --> H([página HTML])
+```
+
+Quando alguém abre a página de uma cena, o controller pede a cena ao Model e entrega-a à View, que faz a página HTML. A View não vai buscar os dados, e o Model não sabe quem os vai mostrar. As rotas não estão no nome, mas continuam lá: dizem que pedido vai para que função do controller.
+
+Dois nomes podem enganar. Em Sistemas de Informação, chamas modelo ao ficheiro EJS, mas no MVC esse ficheiro é a View. E o Model é mais do que a pasta `models/`, que diz que campos tem uma cena e as regras de cada um. As regras do service e as consultas do repository também são dele.
+
+A API da papelaria não tem View, tal como a API do jogo. O controller responde em JSON, e quem mostra os dados é outro programa, como a interface em React.
+
 ## Parte 4: Um formato único para os erros
 
 As respostas de erro que a API escreve, os 400 e o 404 de um artigo, já têm a forma do contrato. Falta perceber porque é que isso importa, e cumprir a última linha do contrato, a de qualquer outro pedido.
@@ -802,6 +827,7 @@ Numa rota do router, a função do controller tem parênteses: `router.get("/", 
 - Caso de fronteira: um pedido no limite do que o contrato aceita, como o parâmetro em falta, vazio, que não é um número ou fora dos limites.
 - Dados temporários: os artigos num array, que ocupam o lugar do repository enquanto a API não usa uma base de dados.
 - Router: um conjunto de rotas, criado com `express.Router()` e montado todo de uma vez num caminho do servidor.
+- MVC: a organização de uma aplicação em Model (os dados e as regras), View (o que se mostra) e Controller (quem recebe os pedidos e liga os outros dois).
 - Formato único dos erros: a mesma forma, `{ "erro": "..." }`, em todas as respostas de erro da API.
 
 ## O que vem a seguir
