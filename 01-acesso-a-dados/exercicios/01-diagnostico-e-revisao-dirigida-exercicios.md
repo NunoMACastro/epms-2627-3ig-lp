@@ -2,11 +2,11 @@
 
 # Ficha de exercícios: Diagnóstico e revisão dirigida
 
-Revês as bases do 11.º ano, e o npm de Sistemas de Informação, que as aulas deste ano usam a toda a hora. São o terminal e o npm, os objetos e os arrays, as funções, os módulos e os pedidos assíncronos. A parte obrigatória são as partes A e B, os exercícios 1 a 8, por esta ordem; a parte C, o React, é opcional. As respostas escritas ficam em comentários `//` nos ficheiros da pasta `revisao-js`, que crias no exercício 1. Sem computador, respondes numa folha, a partir do que a ficha mostra; sem internet para instalar o Express, os exercícios 7 e 8 fazem-se também em papel. Podes consultar os teus apontamentos e os capítulos do 11.º ano. Para rever: os capítulos de [JavaScript](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/README.md) e de [React](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/React/README.md).
+Revês as bases do 11.º ano, e o npm de Sistemas de Informação, que as aulas deste ano usam a toda a hora. São o terminal e o npm, os objetos e os arrays, as funções, os módulos e os pedidos assíncronos. São obrigatórias as partes A e B, os exercícios 1 a 10, por esta ordem; a parte C, o React, é opcional. Trabalhas na pasta `revisao-js`, que crias no exercício 1, e as respostas escritas ficam num `respostas-01.md`, dentro dela. Sem computador, respondes numa folha, a partir do que a ficha mostra, e as mensagens do Node dizes por palavras tuas. Sem internet para instalar o Express, os exercícios 8 a 10 fazem-se também em papel. Podes consultar os teus apontamentos e os capítulos do 11.º ano. Para rever: os capítulos de [JavaScript](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/README.md) e de [React](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/React/README.md).
 
 ## O cenário
 
-Cada jogo do clube de videojogos da escola tem um número (`id`), o título, o género e o número máximo de jogadores (`jogadoresMax`). Tem também quantas vezes já foi requisitado (`requisicoes`) e se está disponível agora (`disponivel`).
+Cada jogo do clube de videojogos da escola tem um número (`id`), o título, o género e o número máximo de jogadores (`jogadoresMax`), da maneira como se joga no clube. Tem também quantas vezes já foi requisitado (`requisicoes`) e se está disponível agora (`disponivel`).
 
 ```js
 // jogos.js: os jogos que o clube de videojogos da escola empresta.
@@ -15,7 +15,7 @@ export const jogos = [
   { id: 2, titulo: "Mario Kart 8", genero: "Corrida", jogadoresMax: 4, requisicoes: 21, disponivel: false },
   { id: 3, titulo: "Tetris", genero: "Puzzle", jogadoresMax: 1, requisicoes: 3, disponivel: true },
   { id: 4, titulo: "Rocket League", genero: "Desporto", jogadoresMax: 4, requisicoes: 9, disponivel: true },
-  { id: 5, titulo: "Among Us", genero: "Festa", jogadoresMax: 10, requisicoes: 0, disponivel: true },
+  { id: 5, titulo: "Among Us", genero: "Festa", jogadoresMax: 15, requisicoes: 0, disponivel: true },
   { id: 6, titulo: "Overcooked 2", genero: "Festa", jogadoresMax: 4, requisicoes: 6, disponivel: false },
 ];
 ```
@@ -63,8 +63,6 @@ c) Provoca dois erros. Para cada um, explica o que correu mal e como o percebes 
 
 No fim, volta à pasta `revisao-js`, com `cd revisao-js`.
 
-As respostas escritas deste exercício vão em comentários no `ola.js`, porque o `package.json` não aceita comentários.
-
 Rever: [Primeiro servidor, de Sistemas de Informação: o npm e o ficheiro package.json](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/02-primeiro-servidor.md#o-npm-e-o-ficheiro-packagejson).
 
 <details>
@@ -100,7 +98,7 @@ b) Escreve o código que mostra na consola esta frase, construída a partir do o
 Minecraft (Construção): até 8 jogadores
 ```
 
-Com `jogos[4]` no lugar de `jogos[0]`, o mesmo código mostra `Among Us (Festa): até 10 jogadores`.
+Com `jogos[4]` no lugar de `jogos[0]`, o mesmo código mostra `Among Us (Festa): até 15 jogadores`.
 
 c) O que mostra `console.log(jogo.preco)`? Dá erro? Explica.
 
@@ -117,7 +115,7 @@ Uma template literal escreve-se entre acentos graves, e cada valor entra com `${
 
 Quatro amigos querem um jogo para jogarem juntos, agora. Escreve o código que dá a lista dos títulos dos jogos que lhes servem: os que estão disponíveis e deixam jogar quatro pessoas, ou mais.
 
-Com estes dados, devem aparecer três títulos. Escreve também o que mostra `console.log(jogos.length)` a seguir ao teu código, e porquê.
+Com estes dados, aparece `[ 'Minecraft', 'Rocket League', 'Among Us' ]`. Escreve também o que mostra `console.log(jogos.length)` a seguir ao teu código, e porquê.
 
 Rever: [Funções de alto nível em arrays: o `filter`](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/11-Arrays-HighOrder.md#2-filter---selecionar), [o `map`](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/11-Arrays-HighOrder.md#1-map---transformar) e [encadear com clareza](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/11-Arrays-HighOrder.md#8-encadear-com-clareza).
 
@@ -130,7 +128,7 @@ O `filter` fica com os jogos que servem, e o `map` fica com o título de cada um
 
 ### Exercício 4: procurar um jogo
 
-Escreve a função `procurarJogo(lista, id)`, que devolve o jogo da lista com esse `id`, ou `null` se não houver nenhum. Experimenta com o `id` 3 e com o `id` 9.
+Escreve a função `procurarJogo(lista, id)`, que devolve o jogo da lista com esse `id`, ou `null` se não houver nenhum. Experimenta com o `id` 3 e com o `id` 9. Experimenta também numa lista só com os jogos disponíveis, que obténs com um `filter`: com o `id` 2, dá `null`, porque o Mario Kart 8 está emprestado.
 
 Responde: com o `id` 9, o que dá o `find`, e porque é que a tua função não pode devolver isso tal e qual?
 
@@ -158,7 +156,7 @@ Rever: [Ciclos: somar valores](https://github.com/NunoMACastro/edu-docs-2ig-js-g
 <details>
 <summary>Pista</summary>
 
-Uma variável que cresce a cada jogo da lista, como um contador.
+Uma variável que cresce, a cada jogo da lista, com as requisições dele.
 
 </details>
 
@@ -210,9 +208,21 @@ Compara o `estatisticas.js` com o `jogos.js`, que o `import` consegue usar. O qu
 
 </details>
 
-### O servidor de teste dos exercícios 7 e 8
+### Exercício 7: uma função para outros ficheiros
 
-Para experimentares os exercícios 7 e 8, a pasta `revisao-js` precisa de um servidor de teste, que responde com os jogos do clube.
+Acrescenta ao `estatisticas.js` a função `titulosDisponiveis(lista)`, que devolve a lista dos títulos dos jogos que estão disponíveis agora. Num ficheiro novo, `exercicio7.js`, usa-a com os jogos do clube e mostra o resultado:
+
+```text
+[ 'Minecraft', 'Tetris', 'Rocket League', 'Among Us' ]
+```
+
+No mesmo ficheiro, mostra também `titulosDisponiveis(jogos).length`, que dá 4, e `titulosDisponiveis([])`, que dá `[]`. O `node app.js` continua a mostrar o que mostrava.
+
+Rever: [Módulos ES: exportar e importar](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/13-Modulos-ES.md#2-exportar-e-importar) e [Funções de alto nível em arrays: encadear com clareza](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/11-Arrays-HighOrder.md#8-encadear-com-clareza).
+
+### O servidor de teste dos exercícios 8 a 10
+
+Para experimentares os exercícios 8 a 10, a pasta `revisao-js` precisa de um servidor de teste, que responde com os jogos do clube.
 
 1. Na pasta `revisao-js`, instala o Express.
 
@@ -224,7 +234,7 @@ Para experimentares os exercícios 7 e 8, a pasta `revisao-js` precisa de um ser
 
    ```js
    // servidor.js: um servidor de teste, que responde com os jogos do clube.
-   // Serve só para os exercícios 7 e 8.
+   // Serve só para os exercícios 8 a 10.
    import express from "express";
    import { jogos } from "./jogos.js";
 
@@ -251,12 +261,12 @@ Para experimentares os exercícios 7 e 8, a pasta `revisao-js` precisa de um ser
 
 3. Num segundo terminal, também na pasta `revisao-js`, liga-o com `node servidor.js`. Deve aparecer `Servidor de teste em http://localhost:3000`. Se aparecer `Não foi possível ligar o servidor de teste`, outro servidor teu está a usar a porta 3000: desliga-o com Ctrl+C no terminal dele e volta a ligar este. Para desligar o servidor de teste, carrega em Ctrl+C no terminal dele.
 
-### Exercício 7: o que devolve uma função async
+### Exercício 8: o que devolve uma função async
 
-Cria o `exercicio7.js` com este código, que vai buscar os jogos ao servidor de teste:
+Cria o `exercicio8.js` com este código, que vai buscar os jogos ao servidor de teste:
 
 ```js
-// exercicio7.js: o que devolve uma função async.
+// exercicio8.js: o que devolve uma função async.
 async function carregarJogos() {
   const resposta = await fetch("http://localhost:3000/api/jogos");
   const jogos = await resposta.json();
@@ -269,7 +279,9 @@ console.log(resultado);
 
 a) O que mostra a última linha? Explica, por palavras tuas, o que devolve uma função `async`.
 
-b) Muda as duas últimas linhas para a consola mostrar quantos jogos vieram.
+b) O programa devia mostrar quantos jogos vieram do servidor, que são 6. Muda as duas últimas linhas para ele o fazer.
+
+Este erro não deu nenhuma mensagem. Escreve sobre ele três linhas no `respostas-01.md`: o que devia aparecer e o que apareceu; a causa; e o que mudaste, antes e depois.
 
 Rever: [Assíncrono e event loop: as promessas](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/15-Assincrono-EventLoop.md#4-promises), [o `async` e o `await`](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/15-Assincrono-EventLoop.md#5-asyncawait---ler-código-assíncrono-como-se-fosse-passo-a-passo) e [Módulos ES: o `await` fora de funções](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/13-Modulos-ES.md#5-top-level-await).
 
@@ -280,12 +292,12 @@ O `await` espera pela promessa e dá o que veio dentro dela.
 
 </details>
 
-### Exercício 8: os três finais de um pedido
+### Exercício 9: os três finais de um pedido
 
-Cria o `exercicio8.js` com este código. Esta versão da função verifica a resposta, e quem a chama trata os erros:
+Cria o `exercicio9.js` com este código. Esta versão da função verifica a resposta, e quem a chama trata os erros:
 
 ```js
-// exercicio8.js: os três finais possíveis de um pedido.
+// exercicio9.js: os três finais possíveis de um pedido.
 async function carregarJogos(caminho) {
   const resposta = await fetch(`http://localhost:3000${caminho}`);
   if (!resposta.ok) {
@@ -303,7 +315,7 @@ try {
 }
 ```
 
-a) Escreve, num comentário no `exercicio8.js`, o que a consola mostra em cada situação:
+a) Escreve no `respostas-01.md` o que a consola mostra em cada situação:
 
 1. o servidor ligado e o pedido a `/api/jogos`;
 2. o servidor ligado e o pedido a `/api/jogo`, sem o `s`, com `carregarJogos("/api/jogo")`;
@@ -322,9 +334,30 @@ Em cada situação, pergunta-te se chegou alguma resposta do servidor.
 
 </details>
 
+### Exercício 10: os títulos que vêm do servidor
+
+Num ficheiro `exercicio10.js`, escreve a função `mostrarDisponiveis(caminho)`. Pede os jogos ao servidor de teste e mostra na consola os títulos dos que estão disponíveis, com a função do exercício 7. Quando o pedido corre mal, mostra uma mensagem que diz o que se passou. Quem a chama não tem de tratar erro nenhum: chamas a função numa linha, sem `try` à volta. Podes copiar para aqui o que te servir do exercício 9.
+
+| Situação | O que mostra |
+| --- | --- |
+| o servidor ligado, e `mostrarDisponiveis("/api/jogos")` | os quatro títulos |
+| o servidor ligado, e `mostrarDisponiveis("/api/jogo")` | uma mensagem com o código 404 |
+| o servidor desligado | uma mensagem a dizer, por palavras tuas, que o servidor não respondeu; `fetch failed` não chega |
+
+Em cada caso aparece uma só mensagem, e o programa nunca para com um erro do Node.
+
+Rever: [Fetch e AJAX: tratar erros](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/17-Fetch-AJAX.md#4-tratar-erros-rede-vs-http) e [Exceções: erros assíncronos](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/12-Excecoes.md#7-erros-assíncronos-promessas-e-asyncawait).
+
+<details>
+<summary>Pista</summary>
+
+No exercício 9, quem lança o erro e quem o apanha estão em sítios diferentes. Que sítio tem de os apanhar aqui, para quem chama a função não ter de o fazer?
+
+</details>
+
 ## Parte C, opcional: React e formulários
 
-Esta parte faz-se em papel: lês o componente e escreves as correções numa folha. Os três exercícios usam este componente, que devia deixar escrever o nome de um jogo e acrescentá-lo a uma lista de desejos. Tem dois erros que se notam quando o usas, e que vais encontrar nos exercícios 9 e 10.
+Esta parte faz-se em papel: lês o componente e escreves as correções numa folha. Os três exercícios usam este componente, que devia deixar escrever o nome de um jogo e acrescentá-lo a uma lista de desejos. Tem dois erros que se notam quando o usas, e que vais encontrar nos exercícios 11 e 12.
 
 ```jsx
 import { useState } from "react";
@@ -355,7 +388,7 @@ export default function ListaDeDesejos() {
 }
 ```
 
-### Exercício 9: a lista que rebenta
+### Exercício 11: a lista que rebenta
 
 Escreve-se "Tetris" na caixa e carrega-se em "Acrescentar". A página fica em branco, e a consola do browser mostra um erro com `desejos.map is not a function`.
 
@@ -372,7 +405,7 @@ Se tiveres o computador, corre esta linha num ficheiro, com o `node`: `console.l
 
 </details>
 
-### Exercício 10: a caixa que não se esvazia
+### Exercício 12: a caixa que não se esvazia
 
 Com a linha corrigida, a lista já mostra o Tetris. Mas a caixa de texto continua a dizer "Tetris", apesar do `setTitulo("")`. Explica porquê, e reescreve a linha do `input` corrigida.
 
@@ -385,7 +418,7 @@ Pergunta-te de onde é que a caixa vai buscar o texto que mostra.
 
 </details>
 
-### Exercício 11: a lista vazia
+### Exercício 13: a lista vazia
 
 Enquanto a lista não tem nenhum jogo, a página deve mostrar a frase "Ainda não escolheste nenhum jogo." no lugar da lista. Escreve o JSX que faz isto e diz em que sítio do componente o pões.
 
@@ -394,21 +427,21 @@ Rever: [Listas e condicionais: renderização condicional](https://github.com/Nu
 <details>
 <summary>Pista</summary>
 
-O operador `? :` ou o `&&`, dentro do JSX.
+O operador `? :`, dentro do JSX, escolhe entre duas coisas para mostrar.
 
 </details>
 
 ## Desafios
 
-### O jogo mais requisitado
+### Desafio 1: o jogo mais requisitado
 
-Escreve a função `maisRequisitado(lista)`, que devolve o jogo da lista com mais requisições. Decide, e escreve num comentário por cima da função, o que ela devolve com uma lista vazia, e o que acontece se dois jogos tiverem o mesmo número de requisições. Experimenta com a lista `jogos` e com duas listas inventadas por ti, uma para cada caso.
+Num ficheiro `desafio1.js`, escreve a função `maisRequisitado(lista)`, que devolve o jogo da lista com mais requisições. Decide, e escreve no comentário da função, o que ela devolve com uma lista vazia, e o que acontece se dois jogos tiverem o mesmo número de requisições. Experimenta com a lista `jogos` e com duas listas inventadas por ti, uma para cada caso.
 
 ## Critérios de conclusão
 
-- Os exercícios 1 a 8 têm resposta.
-- Nos exercícios 4 e 5, as funções dão o valor certo também com o `id` que não existe e com a lista vazia.
-- No exercício 8, sabes dizer quem lançou o erro nas situações 2 e 3.
-- O `npm run ola` escreve a frase do exercício 1, e os exercícios 2 a 6 correm.
+- O `npm run ola` escreve a frase do exercício 1, e os exercícios 2 a 7 correm.
+- Nos exercícios 4, 5 e 7, as funções dão o valor certo também com o `id` que não existe e com a lista vazia.
+- O `respostas-01.md` tem as respostas dos exercícios 1, 2, 3, 4, 6, 8 e 9, com as três linhas do 8.
+- No exercício 10, as três situações mostram o que a tabela diz.
 
 ![Rodapé](../../imagens/rodape.png)
