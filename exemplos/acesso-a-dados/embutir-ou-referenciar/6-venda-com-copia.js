@@ -3,8 +3,8 @@
   {
     data: ISODate('2026-10-01T10:15:00Z'),
     linhas: [
-      { artigoId: ObjectId('670600000000000000000010'), nome: "Caderno A4 quadriculado", quantidade: 2, precoCentimos: 250 }
+      { atracaoId: ObjectId('670600000000000000000010'), nome: "Montanha-russa Vertigem", quantidade: 2, precoCentimos: 450 }
     ],
-    totalCentimos: 500
+    totalCentimos: 900
   }
 ]

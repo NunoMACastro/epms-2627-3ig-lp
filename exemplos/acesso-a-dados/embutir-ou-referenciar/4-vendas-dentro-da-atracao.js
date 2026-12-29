@@ -1,8 +1,8 @@
-// Coleção artigos: um artigo com as suas vendas guardadas dentro dele
+// Coleção atracoes: uma atração com as suas vendas de bilhetes guardadas dentro dela
 [
   {
-    nome: "Caderno A4 quadriculado",
-    stock: 12,
+    nome: "Montanha-russa Vertigem",
+    fila: 30,
     vendas: [
       { data: ISODate('2026-10-01T10:15:00Z'), quantidade: 2 },
       { data: ISODate('2026-10-01T16:40:00Z'), quantidade: 1 },

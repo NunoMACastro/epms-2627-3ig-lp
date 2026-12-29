@@ -1,8 +1,8 @@
-// Coleção artigos: um artigo com a localização embutida, e ainda sem _id
+// Coleção atracoes: uma atração com a localização embutida, e ainda sem _id
 [
   {
-    nome: "Caderno A4 quadriculado",
-    stock: 12,
-    localizacao: { corredor: "A", prateleira: 1 }
+    nome: "Montanha-russa Vertigem",
+    fila: 30,
+    localizacao: { zona: "A", numero: 1 }
   }
 ]
