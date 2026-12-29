@@ -60,6 +60,6 @@ Se o Vite escrever outra porta, como a 5174, ou se alguma coisa falhar, os probl
 
 ## Versões e compatibilidade
 
-As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` do jogo fixa o Express 5.3.0, o Mongoose 9.11.4, o EJS 7.0.1 e o `express-session` 1.19.0, como no passo 7. O editor foi criado com o `npm create vite@9.4.0`, e o `package-lock.json` dele fixa o React 19.3.1 e o Vite 8.4.0.
+As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` do jogo fixa o Express 5.3.0, o Mongoose 9.13.7, o EJS 7.0.1 e o `express-session` 1.19.0, como no passo 7. O editor foi criado com o `npm create vite@9.4.0`, e o `package-lock.json` dele fixa o React 19.3.1 e o Vite 8.4.0.
 
 ![Rodapé](../../../imagens/rodape.png)

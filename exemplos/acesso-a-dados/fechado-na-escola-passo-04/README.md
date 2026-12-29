@@ -12,7 +12,7 @@ Parte do [passo 3](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/ex
 - `src/server.js`: o arranque do jogo, com a leitura do corpo em JSON, os dois routers, o middleware final e o middleware de erros, que responde em JSON.
 - `src/rotas/cenas.rotas.js`: que pedido da API vai para que função do controller, com o `POST`, o `PATCH` e o `DELETE`.
 - `src/controllers/cenas.controller.js`: lê o corpo pela lista fechada, chama o service e escolhe o código da resposta.
-- `src/services/cenas.service.js`: as regras do jogo, também as três que precisam da base. Não há duas cenas com o mesmo código, cada destino existe, e o início e as cenas de destino não se apagam.
+- `src/services/cenas.service.js`: as regras do jogo, também as três que recusam pedidos com 409. Não há duas cenas com o mesmo código, cada destino existe, e o início e as cenas de destino não se apagam.
 - `src/repositories/cenas.repository.js`: o acesso às cenas na base de dados, a única camada que usa o modelo.
 - `src/models/cena.model.js`: o modelo das cenas, com as regras de cada campo no schema.
 - `src/db/mongoose.js`: a ligação à base de dados, que usa a base de teste quando falta o `DB_NAME`.
@@ -45,6 +45,6 @@ Se alguma coisa falhar, os problemas mais comuns estão no fim do laboratório, 
 
 ## Versões e compatibilidade
 
-As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0, o Mongoose 9.11.4 e o EJS 7.0.1, como no passo 3. Não há pacotes novos: o `express.json()` vem com o Express.
+As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0, o Mongoose 9.13.7 e o EJS 7.0.1, como no passo 3. Não há pacotes novos: o `express.json()` vem com o Express.
 
 ![Rodapé](../../../imagens/rodape.png)

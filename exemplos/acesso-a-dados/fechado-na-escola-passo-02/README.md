@@ -26,6 +26,6 @@ O que deves ver: no browser, `http://localhost:3000/api/cenas/corredor/escolhas/
 
 ## Versões e compatibilidade
 
-As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0 e o Mongoose 9.11.4, como no passo 1.
+As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0 e o Mongoose 9.13.7, como no passo 1.
 
 ![Rodapé](../../../imagens/rodape.png)

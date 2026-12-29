@@ -159,7 +159,7 @@ export async function apagarCena(codigo) {
   if (cena === null) {
     return { resultado: "nao-existe" };
   }
-  if (codigo === CENA_INICIAL) {
+  if (cena.codigo === CENA_INICIAL) {
     return { resultado: "e-o-inicio" };
   }
   // Regra do jogo: uma cena só sai da história quando nenhuma escolha leva

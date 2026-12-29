@@ -2,7 +2,7 @@
 
 # Contrato da API do jogo Fechado na escola
 
-Todas as respostas da API, de sucesso e de erro, são JSON. Os pedidos e as respostas que aqui não estão não fazem parte da API.
+Todas as respostas da API, de sucesso e de erro, são JSON, menos a de uma cena apagada, que não tem corpo. Os pedidos e as respostas que aqui não estão não fazem parte da API.
 
 Qualquer pedido pode ainda responder 500, com `{ "erro": "Erro interno do servidor" }`, se alguma coisa falhar dentro do servidor.
 

@@ -46,6 +46,6 @@ Se alguma coisa falhar, os problemas mais comuns estão no fim do laboratório, 
 
 ## Versões e compatibilidade
 
-As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0, o Mongoose 9.11.4 e o EJS 7.0.1, como no passo 5. Não há pacotes novos.
+As versões usadas são o Node.js 26 e o npm 11. O `package-lock.json` fixa o Express 5.3.0, o Mongoose 9.13.7 e o EJS 7.0.1, como no passo 5. Não há pacotes novos.
 
 ![Rodapé](../../../imagens/rodape.png)
