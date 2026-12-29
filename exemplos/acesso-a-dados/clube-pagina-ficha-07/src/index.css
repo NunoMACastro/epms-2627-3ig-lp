@@ -1,0 +1,191 @@
+/* src/index.css: o aspeto da página do clube. Vem pronto, e não é matéria da ficha.
+   Os jogos são caixas numa estante, com a cor do género. */
+:root {
+  --parede: #dfe7e2;
+  --tinta: #14213d;
+  --madeira: #8a5a34;
+  --madeira-escura: #5f3b20;
+  --alarme: #a4161a;
+  --grossa: "Arial Rounded MT Bold", "Segoe UI Black", "Avenir Next Heavy", "Arial Black", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--parede);
+  color: var(--tinta);
+  font-family: "Segoe UI", "Avenir Next", "Noto Sans", sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+}
+
+h1,
+h2 {
+  font-family: var(--grossa);
+  line-height: 1.1;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font-size: 2.75rem;
+}
+
+h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* A estante: três caixas por prateleira, encostadas à madeira. */
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 1.75rem 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0 1.25rem 1.1rem;
+  list-style: none;
+  border-bottom: 1.1rem solid var(--madeira);
+  box-shadow: 0 0.4rem 0 var(--madeira-escura);
+}
+
+ul > li {
+  --capa: #3d5a80;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 11.5rem;
+  margin-bottom: -1.1rem;
+  padding: 1rem 0.9rem 0.8rem;
+  border-left: 0.6rem solid color-mix(in srgb, var(--capa), #000 35%);
+  border-radius: 2px 5px 5px 2px;
+  background: var(--capa);
+  color: #fff;
+}
+
+ul > li[data-genero="Construção"] {
+  --capa: #386641;
+}
+
+ul > li[data-genero="Corrida"] {
+  --capa: #9b2226;
+}
+
+ul > li[data-genero="Puzzle"] {
+  --capa: #5a3d8a;
+}
+
+ul > li[data-genero="Desporto"] {
+  --capa: #1f5f99;
+}
+
+ul > li[data-genero="Festa"] {
+  --capa: #a0410d;
+}
+
+ul > li .titulo {
+  font-family: var(--grossa);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+ul > li .aviso {
+  position: absolute;
+  right: -0.4rem;
+  bottom: 2.6rem;
+  padding: 0.1rem 0.6rem;
+  background: #ffe066;
+  color: var(--tinta);
+  font-weight: 700;
+  transform: rotate(-6deg);
+}
+
+ol {
+  margin: 0 0 1.5rem;
+  padding-left: 1.5rem;
+}
+
+button {
+  margin: 0 0.5rem 0 0;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  background: var(--tinta);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  background: #2b3d66;
+}
+
+button:disabled {
+  border-color: #9aa8a0;
+  background: transparent;
+  color: #55635b;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #c77700;
+  outline-offset: 2px;
+}
+
+form {
+  max-width: 28rem;
+}
+
+form p {
+  margin: 0 0 1rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #6b7a72;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+input[type="checkbox"] {
+  width: auto;
+  margin: 0 0.5rem 0 0;
+}
+
+/* As mensagens de erro ficam a vermelho, mas é o texto que diz o que está mal. */
+.erro,
+label strong {
+  color: var(--alarme);
+}
+
+label strong {
+  display: block;
+  font-weight: 400;
+}
+
+@media (max-width: 34rem) {
+  ul {
+    grid-template-columns: 1fr;
+  }
+
+  ul > li {
+    min-height: 6rem;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "clube-pagina",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "api": "node api/servidor.js",
+    "api:vazia": "node api/servidor.js vazia",
+    "api:trocada": "node api/servidor.js trocada"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

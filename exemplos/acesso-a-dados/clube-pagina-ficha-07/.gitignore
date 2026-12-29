@@ -1,0 +1,3 @@
+# Dependências e versão publicada: recriam-se com npm install e npm run build.
+node_modules/
+dist/

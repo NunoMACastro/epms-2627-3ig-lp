@@ -2,13 +2,13 @@
 
 # Ficha de exercícios: Integração React e formulários
 
-Treinas, com o clube de videojogos da escola, o que o guia fez com o painel da papelaria. São os estados da lista, o CORS, a verificação de um formulário, o cliente da API e os botões das páginas. Os exercícios 1 a 5 são obrigatórios, por esta ordem, e nenhum precisa do Atlas, de um servidor ou de pacotes. Trabalhas numa pasta `ficha-07` dentro de um projeto com `"type": "module"`, como na ficha 06, e não na pasta do jogo. Serve também uma pasta só com um `package.json` que diga `{ "type": "module" }`. As respostas dos exercícios 1, 2 e 5, e as dos desafios, vão para um `respostas-07.md`, com o número de cada alínea. Entregas a pasta com ele e com os ficheiros dos exercícios 3 e 4. Para rever: o [guia do tema](../07-integracao-react-e-formularios.md) e o [laboratório](../laboratorios/07-integracao-react-e-formularios-laboratorio.md).
+Acabas a página do clube de videojogos da escola: a lista com os seus quatro estados, os botões das páginas e o formulário de um jogo novo. São obrigatórios os exercícios 1 a 12, pela ordem em que estão. Trabalhas numa cópia da pasta [clube-pagina-ficha-07](../../exemplos/acesso-a-dados/clube-pagina-ficha-07/README.md), dos exemplos, e as respostas escritas ficam num `respostas-07.md`, dentro dela. Para rever: o [guia do tema](../07-integracao-react-e-formularios.md) e o [laboratório](../laboratorios/07-integracao-react-e-formularios-laboratorio.md).
 
 ## O cenário
 
-O clube de videojogos da escola, que conheces das fichas dos temas 05 e 06, quer uma página em React com os jogos, "Jogos do clube". A página corre no Vite, em `http://localhost:5173`, e a `clube-api`, com os dez jogos da ficha 06, corre em `http://localhost:3000`. A lista chega em páginas de três jogos, primeiro os mais requisitados, e a resposta é `{ pagina, limite, total, totalPaginas, jogos }`, como na ficha 06. Além da `pagina`, a lista aceita o parâmetro `disponivel`: com `true`, vêm só os jogos disponíveis, e com `false`, só os emprestados.
+O clube de videojogos da escola, que conheces das fichas dos temas 05 e 06, quer uma página em React com os seus jogos. A página corre no Vite, em `http://localhost:5173`, e a `clube-api`, com os dez jogos da ficha 06, corre em `http://localhost:3006`. A API já tem o CORS, com a origem da página.
 
-A página está organizada como o painel da papelaria do guia. Tem um cliente da API, o `api-clube.js`, e um componente para a lista, a `ListaDeJogos`, com o estado do pedido em `"a-carregar"`, `"erro"` ou `"pronta"`. A lista mostra estas mensagens:
+A lista mostra estas mensagens:
 
 | Quando | A mensagem |
 | --- | --- |
@@ -17,7 +17,11 @@ A página está organizada como o painel da papelaria do guia. Tem um cliente da
 | a API respondeu com um erro | a mensagem que vem no `erro` da resposta |
 | a página não tem jogos | `Não há jogos para mostrar.` |
 
-Para criar um jogo, a página tem um formulário com o título, o género e o número máximo de jogadores. Tem também uma caixa de seleção, para dizer se o jogo está disponível. O contrato da `clube-api` diz, sobre os campos de um jogo novo:
+O contrato da API tem dois pedidos para os jogos.
+
+**GET /api/jogos.** Lista os jogos, uma página de cada vez, primeiro os mais requisitados. Aceita os parâmetros `pagina`, 1 ou mais, e `disponivel`: com `true`, vêm só os jogos disponíveis, e com `false`, só os emprestados. Responde 200 com `{ pagina, limite, total, totalPaginas, jogos }`, três jogos por página, ou 400 quando um parâmetro não é válido.
+
+**POST /api/jogos.** Cria um jogo, com estes quatro campos em JSON:
 
 | Campo | Tipo | Regras |
 | --- | --- | --- |
@@ -26,13 +30,15 @@ Para criar um jogo, a página tem um formulário com o título, o género e o n�
 | `jogadoresMax` | inteiro | obrigatório; de 1 a 16 |
 | `disponivel` | booleano | obrigatório; `true` ou `false` |
 
-A `clube-api` tem o mesmo middleware do CORS que a papelaria do guia, com a origem `http://localhost:5173`.
+Responde 201 com o jogo criado, 400 quando um campo não cumpre as regras e 409 quando o clube já tem um jogo com esse título.
+
+O terminal da API ajuda a confirmar: escreve cada pedido que chega, como `GET /api/jogos?pagina=1 200`. Em desenvolvimento, o React corre cada efeito duas vezes quando a página abre, e por isso o primeiro pedido de cada lista aparece repetido.
 
 ## Ler e decidir
 
 ### Exercício 1: o que a página mostra
 
-Para cada situação, escreve o estado do pedido na `ListaDeJogos` e o que aparece no ecrã, com a mensagem exata quando há mensagem.
+Para cada situação, escreve o estado do pedido na `ListaDeJogos`, `"a-carregar"`, `"erro"` ou `"pronta"`, e o que aparece no ecrã, com a mensagem exata quando há mensagem.
 
 | N.º | O que acontece |
 | ---: | --- |
@@ -46,189 +52,146 @@ Rever: [Uma lista tem quatro estados](../07-integracao-react-e-formularios.md#um
 
 ### Exercício 2: a origem de cada pedido
 
-a) Para cada linha, diz se a página e o pedido têm a mesma origem, e se o browser deixa a página ler a resposta da `clube-api`. Justifica com a origem e com o cabeçalho que a API envia.
+a) Para cada linha, diz se a página e o pedido têm a mesma origem, e se o browser deixa a página ler a resposta da `clube-api`. Justifica com a origem e com o cabeçalho que a API envia. Numa das linhas, a pergunta não se aplica: diz qual, e porquê.
 
 | N.º | Quem faz o pedido | O pedido |
 | ---: | --- | --- |
-| 1 | a página em `http://localhost:5173` | `http://localhost:3000/api/jogos` |
-| 2 | a página em `http://localhost:5174` | `http://localhost:3000/api/jogos` |
-| 3 | uma página servida pela própria API, em `http://localhost:3000/` | `http://localhost:3000/api/jogos` |
-| 4 | a página em `https://localhost:5173` | `http://localhost:3000/api/jogos` |
-| 5 | um script do Node, corrido no terminal | `http://localhost:3000/api/jogos` |
+| 1 | a página em `http://localhost:5173` | `GET http://localhost:3006/api/jogos` |
+| 2 | a página em `http://localhost:5174` | `GET http://localhost:3006/api/jogos` |
+| 3 | uma página servida pela própria API, em `http://localhost:3006/` | `GET http://localhost:3006/api/jogos` |
+| 4 | a página em `https://localhost:5173` | `GET http://localhost:3006/api/jogos` |
+| 5 | um script do Node, corrido no terminal | `GET http://localhost:3006/api/jogos` |
 
 b) No pedido 2, o pedido chega à API, e a API responde? O que mostra a lista?
 
-Rever: [O browser recusa pedidos de outra origem](../07-integracao-react-e-formularios.md#o-browser-recusa-pedidos-de-outra-origem).
+c) As páginas em `http://localhost:5173` e em `http://localhost:5174` enviam as duas um jogo novo, com um `POST` e o jogo em JSON. Para cada uma, escreve que pedidos chegam à API, por ordem, e se o jogo fica criado.
 
-## Escrever e corrigir código
+Rever: [O browser recusa pedidos de outra origem](../07-integracao-react-e-formularios.md#o-browser-recusa-pedidos-de-outra-origem) e [Antes de um POST, o browser pergunta](../07-integracao-react-e-formularios.md#antes-de-um-post-o-browser-pergunta).
 
-Os exercícios 3 e 4 experimentam-se com o `node`, no terminal, dentro da pasta `ficha-07`, cada um com um ficheiro de experiência que corre o teu código com vários casos.
+## A lista dos jogos
 
-### Exercício 3: a verificação de um jogo novo
+### Exercício 3: pedir uma página
 
-Cria o ficheiro `validacao.js` e escreve nele a função `validarJogo(campos)`, exportada. Recebe os campos do formulário e devolve um objeto com uma mensagem para cada campo errado, guardada com o nome do campo, como o `erros.nome` do guia. Quando estão todos certos, devolve `{}`. Verifica o título, o género e o número de jogadores com as regras do contrato. O `disponivel` não se verifica, porque a caixa de seleção dá sempre `true` ou `false`.
+Escreve no `src/api-clube.js` a função `listarJogos(numero)`, exportada, que pede a página `numero` da lista e a devolve.
 
-Ao lado dele, o `experimentar-validacao.js` corre a tua função com nove formulários. Cria-o com este conteúdo:
-
-```js check
-// experimentar-validacao.js: experimenta a função validarJogo, do exercício 3.
-// Corre-se na pasta ficha-07, com: node experimentar-validacao.js
-import { validarJogo } from "./validacao.js";
-
-// Cada objeto é o que os campos do formulário guardam: texto, menos o disponivel,
-// que vem de uma caixa de seleção e é sempre true ou false.
-const formularios = [
-  { titulo: "Celeste", genero: "Puzzle", jogadoresMax: "1", disponivel: true },
-  { titulo: "", genero: "", jogadoresMax: "", disponivel: false },
-  { titulo: "   ", genero: "Festa", jogadoresMax: "4", disponivel: true },
-  { titulo: "Fall Guys", genero: "festa", jogadoresMax: "16", disponivel: true },
-  { titulo: "Fall Guys", genero: "Festa", jogadoresMax: "17", disponivel: true },
-  { titulo: "Pong", genero: "Desporto", jogadoresMax: "0", disponivel: false },
-  { titulo: "Wii Sports", genero: "Desporto", jogadoresMax: "2.5", disponivel: true },
-  { titulo: "  Um título com cinquenta carateres, contados à mão.  ", genero: "Construção", jogadoresMax: "4", disponivel: true },
-  { titulo: "Um título com cinquenta e um carateres para a regra", genero: "Puzzle", jogadoresMax: "2", disponivel: true },
-];
-
-for (const campos of formularios) {
-  console.log(JSON.stringify(campos), "dá", JSON.stringify(validarJogo(campos)));
-}
-```
-
-Cada linha tem de dar o que o contrato pede para esse formulário: umas dão `{}`, e outras uma mensagem em cada campo errado.
-
-Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide).
-
-<details>
-<summary>Pista</summary>
-
-O guia não mostra a `inteiroDesde`. A `paraInteiro` do tema 04 faz quase o mesmo.
-
-</details>
-
-### Exercício 4: o cliente da API do clube
-
-Cria o ficheiro `api-clube.js`. Copia para ele a função `pedir` do guia, com a mensagem da tabela do cenário para quando não chega resposta, e escreve a função `listarJogos(numero, soDisponiveis)`, exportada. Pede a página `numero` da lista dos jogos. Com `soDisponiveis` a `true`, a lista tem só os jogos disponíveis; com `false`, tem todos os jogos. A função devolve a página, ou lança um erro com a mensagem que a lista deve mostrar, como na tabela do cenário.
-
-O `experimentar-api.js` troca o `fetch` verdadeiro por um de faz-de-conta, e assim experimentas o teu cliente sem servidor. Cria-o com este conteúdo:
-
-```js check
-// experimentar-api.js: experimenta a função listarJogos, do exercício 4, sem servidor.
-// Corre-se na pasta ficha-07, com: node experimentar-api.js
-// O fetch verdadeiro é trocado por um de faz-de-conta, que escreve o endereço que
-// recebe e devolve a resposta de cada caso, sem olhar para o endereço, ou falha como
-// uma rede em baixo.
-import { listarJogos } from "./api-clube.js";
-
-const PAGINA = { pagina: 2, limite: 3, total: 10, totalPaginas: 4, jogos: [{ titulo: "Minecraft" }] };
-
-// Cada caso diz como responde o fetch de faz-de-conta e com que argumentos se chama a listarJogos.
-const casos = [
-  { resposta: { status: 200, corpo: PAGINA }, numero: 2, soDisponiveis: false },
-  { resposta: { status: 200, corpo: PAGINA }, numero: 1, soDisponiveis: true },
-  { resposta: { status: 400, corpo: { erro: "O parâmetro pagina tem de ser um número inteiro, 1 ou maior" } }, numero: 0, soDisponiveis: false },
-  { resposta: { status: 500, corpo: { erro: "Erro interno do servidor" } }, numero: 1, soDisponiveis: false },
-  { resposta: "rede em baixo", numero: 1, soDisponiveis: false },
-];
-
-for (const caso of casos) {
-  globalThis.fetch = async (endereco) => {
-    console.log("  pediu", endereco);
-    if (caso.resposta === "rede em baixo") {
-      throw new TypeError("fetch failed");
-    }
-    const { status, corpo } = caso.resposta;
-    return { status: status, ok: status >= 200 && status < 300, json: async () => corpo };
-  };
-  console.log(`listarJogos(${caso.numero}, ${caso.soDisponiveis}):`);
-  try {
-    const pagina = await listarJogos(caso.numero, caso.soDisponiveis);
-    console.log("  devolveu", JSON.stringify(pagina));
-  } catch (erro) {
-    console.log("  lançou um erro:", erro.message);
-  }
-}
-```
-
-Confere, caso a caso, o endereço pedido, com a página e o filtro certos, e se a função devolveu a página ou lançou o erro com a mensagem certa.
+A página deixa de estar em branco e mostra três caixas: Mario Kart 8, EA Sports FC 25 e Minecraft. O terminal da API mostra `GET /api/jogos?pagina=1 200`.
 
 Rever: [O cliente da API junta os pedidos num só ficheiro](../07-integracao-react-e-formularios.md#o-cliente-da-api-junta-os-pedidos-num-só-ficheiro).
 
+### Exercício 4: os quatro estados
+
+A `ListaDeJogos` só sabe desenhar jogos. Faz com que mostre, em cada um dos outros três estados, a mensagem da tabela do cenário.
+
+| O que fazes | O que aparece |
+| --- | --- |
+| Recarregas a página | `A carregar os jogos...`, durante meio segundo, e depois os três jogos |
+| Paras a API e recarregas | `Não foi possível falar com o clube. Tenta outra vez daqui a pouco.` |
+| Ligas a API com `npm run api:vazia` e recarregas | `Não há jogos para mostrar.` |
+| Ligas a API com `npm run api`, trocas no efeito o `listarJogos(1)` por `listarJogos(5)` e recarregas | `Não há jogos para mostrar.` |
+| Trocas por `listarJogos(0)` e recarregas | `O parâmetro pagina tem de ser um número inteiro, 1 ou maior` |
+
+No fim, repõe o `listarJogos(1)`.
+
+Rever: [Uma lista tem quatro estados](../07-integracao-react-e-formularios.md#uma-lista-tem-quatro-estados).
+
+### Exercício 5: as outras páginas
+
+Acrescenta à lista a linha `Página 1 de 4` e os botões "Anterior" e "Seguinte".
+
+Com os botões, passas pelos dez jogos, cada um uma vez. Na página 1, o "Anterior" está desligado. Na página 4, só com o Among Us, está desligado o "Seguinte". Cada clique faz um só pedido, com o número da página certo.
+
+Rever: [A página da lista muda com os botões](../07-integracao-react-e-formularios.md#a-página-da-lista-muda-com-os-botões).
+
+## O formulário de um jogo novo
+
+### Exercício 6: o campo do título
+
+O `FormularioDeJogo` tem o género, o número de jogadores e a caixa de seleção. Acrescenta-lhe, em primeiro lugar, o campo do título, com o seu rótulo. Por baixo do campo, um contador diz quantos carateres ainda cabem, pela regra do contrato:
+
+| O que escreves no título | O que diz o contador |
+| --- | --- |
+| nada | `Faltam 50 carateres` |
+| `Celeste` | `Faltam 43 carateres` |
+| `Celeste`, com dois espaços antes | `Faltam 43 carateres` |
+| `Mario Kart 8` | `Faltam 38 carateres` |
+
+O contador muda a cada tecla. Acima dos 50 carateres, fica negativo: é o exercício 10 que recusa esse título.
+
+Rever: [Cada campo guarda no estado o que se escreve](../07-integracao-react-e-formularios.md#cada-campo-guarda-no-estado-o-que-se-escreve).
+
 <details>
 <summary>Pista</summary>
 
-Confere o endereço do primeiro caso com o que ele tem de pedir, pelo cenário.
+O contador calcula-se a partir do que o campo já guarda. Não precisa de um estado seu.
 
 </details>
 
-### Exercício 5: encontra os erros
+### Exercício 7: enviar o jogo
 
-Há dois erros nesta primeira versão da lista do clube, ainda sem o formulário. O resto do código, e o do `api-clube.js`, está certo. Para cada erro, escreve no `respostas-07.md` o que acontece, com a ação que o mostra e o que aparece no ecrã, a causa e a correção.
+Escreve no `src/api-clube.js` a função `criarJogo(jogo)`, exportada, que envia um jogo novo à API e devolve o jogo criado. Depois, faz com que o botão "Criar o jogo" envie o que está no formulário, na forma do contrato. A resposta aparece por baixo do botão:
 
-```jsx
-// src/componentes/ListaDeJogos.jsx: a lista dos jogos do clube, pedida à API uma página de cada vez.
-import { useEffect, useState } from "react";
-import { listarJogos } from "../api-clube.js";
+| Quando | A mensagem |
+| --- | --- |
+| a API criou o jogo | `O jogo Celeste foi criado.`, com o título que veio na resposta, e os campos voltam ao princípio |
+| a API recusou o jogo | `O jogo não foi criado:` e a mensagem da API |
+| não chegou resposta | `O jogo não foi criado:` e a mensagem do cenário |
 
-/**
- * Mostra uma página da lista dos jogos, com os botões para mudar de página.
- * @returns {JSX.Element} a lista com os botões, ou a mensagem do estado em que está
- */
-export default function ListaDeJogos() {
-  const [numeroDaPagina, setNumeroDaPagina] = useState(0);
-  const [estado, setEstado] = useState("a-carregar");
-  const [pagina, setPagina] = useState(null);
-  const [mensagem, setMensagem] = useState("");
+Quando o jogo não é criado, os campos ficam como estavam. Experimenta com estes quatro envios, por esta ordem:
 
-  useEffect(() => {
-    async function carregar() {
-      setEstado("a-carregar");
-      try {
-        const resposta = await listarJogos(numeroDaPagina, false);
-        setPagina(resposta);
-        setEstado("pronta");
-      } catch (erro) {
-        setMensagem(erro.message);
-        setEstado("erro");
-      }
-    }
-    carregar();
-  }, [numeroDaPagina]);
+| O que envias | O que aparece |
+| --- | --- |
+| Celeste, Puzzle, 1 jogador | `O jogo Celeste foi criado.` |
+| Minecraft, Construção, 8 jogadores | `O jogo não foi criado: O clube já tem o jogo Minecraft` |
+| Unravel Two, Puzzle, 2 jogadores, com a caixa desmarcada | `O jogo Unravel Two foi criado.` |
+| Inside, Puzzle, 1 jogador, com a API parada | `O jogo não foi criado: Não foi possível falar com o clube. Tenta outra vez daqui a pouco.` |
 
-  if (estado === "a-carregar") {
-    return <p>A carregar os jogos...</p>;
-  }
-  if (estado === "erro") {
-    return <p className="erro">{mensagem}</p>;
-  }
-  if (pagina.jogos.length === 0) {
-    return <p>Não há jogos para mostrar.</p>;
-  }
-  return (
-    <div>
-      <ul>
-        {pagina.jogos.map((jogo) => (
-          <li key={jogo._id}>
-            {jogo.titulo} ({jogo.genero})
-          </li>
-        ))}
-      </ul>
-      <p>
-        Página {pagina.pagina} de {pagina.totalPaginas}
-      </p>
-      <button type="button" disabled={numeroDaPagina === 1} onClick={() => setNumeroDaPagina(numeroDaPagina - 1)}>
-        Anterior
-      </button>
-      <button
-        type="button"
-        disabled={numeroDaPagina > pagina.totalPaginas}
-        onClick={() => setNumeroDaPagina(numeroDaPagina + 1)}
-      >
-        Seguinte
-      </button>
-    </div>
-  );
-}
-```
+O terminal da API mostra dois pedidos no primeiro envio: `OPTIONS /api/jogos 204` e `POST /api/jogos 201`. Nos envios que fizeres logo a seguir, pode aparecer só o `POST`.
+
+A lista ainda não mostra um jogo novo sem recarregares a página. Antes de parares a API, recarrega e vai à página 4: o Unravel Two está lá, com a etiqueta "Emprestado", e a Celeste, sem ela.
+
+Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post) e, para as mensagens, o bloco com o `try` e o `catch` de [O botão espera pela resposta](../07-integracao-react-e-formularios.md#o-botão-espera-pela-resposta).
+
+### Exercício 8: dois cliques depressa
+
+Quem carrega duas vezes depressa em "Criar o jogo" envia o mesmo jogo duas vezes. O primeiro é criado, e a página acaba a dizer que o clube já tem esse jogo. Faz com que o botão fique desligado e diga `A enviar...` enquanto o pedido não tem resposta.
+
+Com dois cliques seguidos, o terminal da API mostra um só `POST`. O botão volta ao normal depois de cada envio, também quando a API recusa o jogo ou está parada.
+
+Rever: [O botão espera pela resposta](../07-integracao-react-e-formularios.md#o-botão-espera-pela-resposta).
+
+### Exercício 9: o jogo novo na lista
+
+Depois de criado um jogo, a lista passa a mostrá-lo sem ninguém recarregar a página.
+
+Para a API voltar aos dez jogos, para-a e liga-a outra vez. Vai à página 4 da lista e cria três jogos de Festa, para 1 jogador, um de cada vez:
+
+| O jogo que crias | O que a página 4 mostra |
+| --- | --- |
+| Hades | Among Us e Hades, com `Página 4 de 4` |
+| Hades II | Among Us, Hades e Hades II, com `Página 4 de 4` e o "Seguinte" desligado |
+| Zelda | os mesmos três, com `Página 4 de 5` e o "Seguinte" ligado |
+
+Quando a API recusa um jogo, a lista não faz nenhum pedido.
+
+Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post).
+
+### Exercício 10: verificar antes de enviar
+
+Cria o ficheiro `src/validacao.js` e escreve nele a função `validarJogo(campos)`, exportada. Recebe os campos do formulário e devolve um objeto com uma mensagem para cada campo errado, guardada com o nome do campo. Quando estão todos certos, devolve `{}`. Verifica o título, o género e o número de jogadores com as regras do contrato. O `disponivel` não se verifica, porque a caixa de seleção dá sempre `true` ou `false`.
+
+Com `node experimentar-validacao.js`, a função corre com nove formulários. Compara cada linha com o contrato: umas dão `{}`, e outras uma mensagem em cada campo errado.
+
+Depois, usa a função no formulário. Quando há campos errados, as mensagens da tua função aparecem todas ao mesmo tempo, cada uma junto do seu campo, e o terminal da API não mostra nenhum pedido. Quando corriges os campos e envias outra vez, as mensagens desaparecem.
+
+Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide).
+
+## Corrigir e juntar tudo
+
+### Exercício 11: encontra os erros
+
+O clube tem outra página, a dos acessórios, em `http://localhost:5173/exercicio-11.html`. São sete acessórios, por ordem alfabética, três por página, do Auscultadores ao Volante. O componente dela, o `src/exercicio-11/ListaDeAcessorios.jsx`, tem dois erros. A função `listarAcessorios`, no início do ficheiro, está certa. Corrige os dois erros. No fim, os botões passam pelos sete acessórios e não levam a mais nenhuma página.
+
+Depois, escreve sobre um só deles, o que te deu mais trabalho a encontrar. São três linhas, num comentário no fim do ficheiro. A primeira é a ação que o mostra, com o que devia aparecer e o que apareceu. A segunda é a causa, e a terceira, a linha que mudaste, antes e depois.
 
 Rever: [A página da lista muda com os botões](../07-integracao-react-e-formularios.md#a-página-da-lista-muda-com-os-botões).
 
@@ -239,32 +202,66 @@ Segue o que a lista pede à API, desde que a página abre até ao último clique
 
 </details>
 
-## Desafios
+### Exercício 12: o próximo jogo do clube
 
-### Desafio 1: o botão enquanto se envia
+O clube quer saber que jogo há de comprar a seguir. Cria um componente novo, `src/componentes/Sugestoes.jsx`, que aparece no fim da página, com as sugestões já feitas e um campo para sugerir outro jogo. A API tem mais dois pedidos:
 
-No formulário do jogo novo, quem carrega duas vezes depressa em "Criar o jogo" envia o mesmo jogo duas vezes, porque o segundo clique chega antes da resposta do primeiro. O primeiro é criado, e o segundo volta recusado, com o título repetido. Enquanto o pedido não tem resposta, o botão deve ficar desligado e dizer `A enviar...`, e depois voltar ao normal, tenha corrido bem ou mal. Escreve no `respostas-07.md` o que muda no componente do formulário.
+**GET /api/sugestoes.** Responde 200 com `{ sugestoes: [...] }`, das mais votadas para as menos votadas. Cada sugestão tem `_id`, `titulo` e `votos`.
 
-### Desafio 2: as respostas fora de ordem
+**POST /api/sugestoes.** Recebe `{ titulo }`, com as regras do título de um jogo. Responde 201 com a sugestão criada, que começa com um voto, e 400 quando o título não cumpre as regras. Responde 409 quando o clube já tem o jogo ou alguém já o sugeriu.
 
-Imagina uma versão da lista que mostra `A carregar os jogos...` por cima da página anterior, sem esconder os botões. Na rede da escola, a página 2 demora dois segundos a chegar, e a página 3 meio segundo. Quem carrega em "Seguinte" duas vezes seguidas, a partir da página 1, pede as duas. Escreve que página mostra a lista no fim, e que número de página aparece por baixo. Depois, explica como resolve o problema uma variável `ignorar`, que a função de limpeza do efeito põe a `true`.
+O componente tem de cumprir tudo isto:
+
+- A lista mostra o título e os votos de cada sugestão, como `Cuphead (votos: 1)`, pela ordem da API. Tem os quatro estados, com `A carregar as sugestões...`, a mensagem do erro e `Ainda não há sugestões. Faz a primeira.`
+- O campo tem o rótulo "Que jogo falta no clube?" e um botão "Sugerir". Está sempre no ecrã, também enquanto a lista carrega, com `npm run api:vazia` e com a API parada.
+- Um título vazio, só com espaços ou com mais de 50 carateres não chega à API, e a página diz porquê.
+- Uma sugestão aceite mostra `Sugeriste o jogo Cuphead.`, limpa o campo e aparece na lista sem ninguém recarregar a página.
+- Uma sugestão recusada mostra a mensagem da API. Experimenta com `Tetris` e com `Hollow Knight`.
+- Dois cliques seguidos enviam uma só sugestão.
+- O `api-clube.js` continua a ser o único ficheiro com `fetch`, fora da pasta do exercício 11.
+
+Rever: [Exemplo guiado: o painel do parque](../07-integracao-react-e-formularios.md#exemplo-guiado-o-painel-do-parque).
 
 <details>
 <summary>Pista</summary>
 
-O efeito pode devolver uma função, e o React corre-a antes de voltar a correr o efeito.
+Um `return` a meio do componente deixa de fora tudo o que vem depois. No painel do parque, a lista e o formulário não sofrem com isso, porque são dois componentes.
 
 </details>
 
-### Desafio 3: só os disponíveis
+## Desafios
 
-A `ListaDeJogos` ganha uma caixa de seleção "Só os disponíveis", que usa o segundo argumento da `listarJogos` do exercício 4. Escreve no `respostas-07.md` o que muda no estado e no efeito, e que página deve aparecer quando alguém marca a caixa estando na página 3, e porquê.
+### Desafio 1: só os disponíveis
+
+Acrescenta à lista dos jogos uma caixa de seleção, "Só os disponíveis". Com ela marcada, a lista tem só os jogos que se podem levar para casa, que são sete, em três páginas. Sem ela, tem os dez. Quem está na página 3 e marca a caixa vai para a página 1. Para teres os dez jogos do princípio, para a API e liga-a outra vez.
+
+<details>
+<summary>Pista</summary>
+
+Lê outra vez no contrato o que faz o `disponivel` com cada valor, e o que acontece sem ele.
+
+</details>
+
+### Desafio 2: as respostas fora de ordem
+
+Muda a `ListaDeJogos` para mostrar `A carregar os jogos...` por cima da página anterior, sem esconder os jogos nem os botões. Os botões continuam a responder enquanto a página carrega. Liga a API com `npm run api:trocada`: a página 2 demora dois segundos a chegar, e as outras meio segundo. Na página 1, carrega em "Seguinte" duas vezes seguidas e espera três segundos. Que jogos mostra a lista, que número tem por baixo, e que página querias ver?
+
+Corrige a lista, para mostrar sempre a última página que se pediu.
+
+<details>
+<summary>Pista</summary>
+
+O efeito pode devolver uma função, e o React corre-a antes de voltar a correr o efeito. Uma variável `ignorar`, criada dentro do efeito, pode mudar nessa função.
+
+</details>
 
 ## Critérios de conclusão
 
-- Os exercícios 1, 2 e 5 estão respondidos no `respostas-07.md`, e os 2 e 5 com o porquê de cada resposta.
-- O `experimentar-validacao.js` corre, e cada um dos nove formulários dá o que o contrato pede.
-- O `experimentar-api.js` corre, cada caso pede o endereço certo, e cada um devolve a página ou lança o erro com a mensagem da tabela do cenário.
-- No exercício 5, cada erro tem a ação que o mostra, a causa e a correção.
+- Os exercícios 1 e 2 estão respondidos no `respostas-07.md`, e o 2 com o porquê de cada resposta.
+- A lista mostra as quatro mensagens da tabela do cenário, cada uma no seu caso, e as quatro páginas.
+- O formulário cria um jogo, mostra as recusas da API, envia uma só vez e não envia campos errados. O jogo criado aparece na lista.
+- A página dos acessórios mostra os sete, em três páginas, sem levar a mais nenhuma, e o ficheiro acaba com as três linhas sobre um erro.
+- As sugestões cumprem os sete pontos do exercício 12.
+- Entregas a pasta, sem a `node_modules`.
 
 ![Rodapé](../../imagens/rodape.png)

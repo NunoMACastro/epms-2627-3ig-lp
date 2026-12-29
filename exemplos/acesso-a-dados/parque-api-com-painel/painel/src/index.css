@@ -1,0 +1,190 @@
+/* src/index.css: o aspeto do painel do parque. Vem pronto, e não é matéria do tema.
+   Um toldo às riscas por cima, um quadro escuro com as filas e um bilhete para a atração nova. */
+:root {
+  --creme: #fff4dc;
+  --vermelho: #b3261e;
+  --quadro: #17302a;
+  --risco: #2f4f46;
+  --luz: #ffc83d;
+  --tinta: #2b1d14;
+  --letreiro: "Bahnschrift", "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f3dfb3;
+  color: var(--tinta);
+  font-family: "Segoe UI", "Avenir Next", "Noto Sans", sans-serif;
+  line-height: 1.5;
+}
+
+/* O toldo: riscas ao alto, com a borda de baixo aos bicos redondos. */
+body::before {
+  content: "";
+  display: block;
+  height: 4.5rem;
+  background: repeating-linear-gradient(90deg, var(--vermelho) 0 2.5rem, var(--creme) 2.5rem 5rem);
+  mask: radial-gradient(1.25rem at 50% calc(100% - 1.25rem), #000 98%, #0000) 0 0 / 2.5rem 100%,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 1.25rem) no-repeat;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1,
+h2 {
+  font-family: var(--letreiro);
+  line-height: 1.1;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font-size: 3.25rem;
+  color: var(--vermelho);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* O quadro das filas: o número de pessoas é o que se lê ao longe. */
+ul {
+  margin: 0;
+  padding: 0.25rem 1.25rem;
+  list-style: none;
+  background: var(--quadro);
+  color: var(--creme);
+  border-radius: 6px;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr 6rem 9rem;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--risco);
+}
+
+li:last-child {
+  border-bottom: 0;
+}
+
+li .nome {
+  font-size: 1.15rem;
+}
+
+li .categoria {
+  color: #b9cfc6;
+}
+
+li .fila {
+  font-family: var(--letreiro);
+  font-size: 1.6rem;
+  color: var(--luz);
+  text-align: right;
+}
+
+button {
+  margin: 0 0.5rem 0 0;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--vermelho);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  background: #8f1d17;
+}
+
+button:disabled {
+  background: #cbb98f;
+  color: #5d4d35;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--quadro);
+  outline-offset: 2px;
+}
+
+main > div {
+  margin-bottom: 3rem;
+}
+
+/* O bilhete: papel claro, com um picotado do lado do canhoto. */
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1.5rem;
+  padding: 1.25rem 1.5rem 1.5rem 3.5rem;
+  background: linear-gradient(#b99a55 55%, transparent 0) 2.1rem 0 / 2px 12px repeat-y, var(--creme);
+  border-radius: 10px;
+}
+
+form p {
+  margin: 0.4rem 0;
+}
+
+form p:first-child,
+form p:last-child:not(:has(input)) {
+  grid-column: 1 / -1;
+}
+
+form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0.75rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #8a7446;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+/* As mensagens de erro ficam a vermelho, mas é o texto que diz o que está mal. */
+.erro,
+label strong {
+  color: var(--vermelho);
+}
+
+label strong {
+  display: block;
+  font-weight: 400;
+}
+
+@media (max-width: 34rem) {
+  li {
+    grid-template-columns: 1fr auto;
+  }
+
+  li .categoria {
+    grid-row: 2;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+}

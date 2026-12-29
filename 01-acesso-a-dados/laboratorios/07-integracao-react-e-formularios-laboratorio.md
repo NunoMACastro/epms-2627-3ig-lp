@@ -67,7 +67,7 @@ fechado-na-escola/
 
    O que deves ver: `Fechado na escola em http://localhost:3000`. É o primeiro terminal, onde aparecem os pedidos que chegam ao jogo.
 
-4. No menu "Terminal", escolhe "New Terminal": é o segundo terminal, que vai ficar com o editor. O editor é um projeto à parte, numa pasta `editor` dentro da do jogo, e cria-se com o Vite, como no 11.º ano. No segundo terminal, corre:
+4. Abre um segundo terminal, que vai ficar com o editor. O editor é um projeto à parte, numa pasta `editor` dentro da do jogo, e cria-se com o Vite, como no 11.º ano. No segundo terminal, corre:
 
    ```bash
    npm create vite@9.4.0 editor -- --no-interactive --template react
@@ -84,7 +84,7 @@ fechado-na-escola/
 
    O que deves ver: uma linha com o número de pacotes instalados (`added`) e `found 0 vulnerabilities`.
 
-6. O Vite cria uma página de boas-vindas, que o editor não usa. No explorador, apaga o ficheiro `editor/src/App.css`, a pasta `editor/src/assets`, o ficheiro `editor/public/icons.svg` e o `editor/README.md`: botão direito, "Delete".
+6. O Vite cria uma página de boas-vindas, que o editor não usa. Apaga o ficheiro `editor/src/App.css`, a pasta `editor/src/assets`, o ficheiro `editor/public/icons.svg` e o `editor/README.md`.
 
 7. Em `editor/index.html`, troca a língua da página e o título do separador. A linha `<html lang="en">` passa a `<html lang="pt">`, e a linha `<title>editor</title>` passa a esta:
 
@@ -92,7 +92,7 @@ fechado-na-escola/
        <title>Editor de Fechado na escola</title>
    ```
 
-8. O aspeto do editor é o das páginas do jogo, e vem pronto num ficheiro de estilos, que não precisas de escrever. Abre no GitHub o [index.css do exemplo do passo 8](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/editor/src/index.css) e carrega no botão "Raw", por cima do código, que mostra só o texto. Copia-o todo (Ctrl+A e Ctrl+C; no Mac, Cmd+A e Cmd+C) e, em `editor/src/index.css`, substitui o conteúdo todo pelo que copiaste. Guarda.
+8. O aspeto do editor é o das páginas do jogo, e vem pronto num ficheiro de estilos, que não precisas de escrever. Abre no GitHub o [index.css do exemplo do passo 8](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/editor/src/index.css) e carrega no botão "Raw", por cima do código, que mostra só o texto. Copia-o todo e, em `editor/src/index.css`, substitui o conteúdo todo pelo que copiaste. Guarda.
 
 9. Em `editor/src/App.jsx`, substitui o conteúdo todo por esta primeira versão do editor, só com o título:
 
@@ -118,7 +118,7 @@ fechado-na-escola/
     npm run dev
     ```
 
-    O que deves ver: `VITE v8.4.0  ready` e, por baixo, `Local:   http://localhost:5173/`. Se aparecer outra porta, como a 5174, segue [O Vite escreveu outra porta](#o-vite-escreveu-outra-porta).
+    O que deves ver: `VITE v8`, com o resto da versão, `ready` e, por baixo, `Local:   http://localhost:5173/`. Se aparecer outra porta, como a 5174, segue [O Vite escreveu outra porta](#o-vite-escreveu-outra-porta).
 
 11. Abre `http://localhost:5173` no browser. O que deves ver: o título "Editor de Fechado na escola", numa folha de caderno quadriculado sobre uma mesa escura, e o mesmo texto no separador. Se a página mostrar erros, confirma os passos 6 a 9. Se o título aparecer grande e ao centro, sem a folha de caderno, o `index.css` ainda é o do Vite: substitui-o todo, como no passo 8, e guarda.
 
@@ -181,11 +181,11 @@ Pedes a lista à API na consola da página do editor, e o browser não te deixa 
 
 4. Abre o separador "Rede" e repete o pedido do passo 3. Clica na linha `cenas` e, nos cabeçalhos da resposta, procura o `Access-Control-Allow-Origin`. O que deves ver: `http://localhost:5173`, a origem que escreveste no `server.js`.
 
+   Quem lê este cabeçalho é o browser. Um script do Node faz o mesmo pedido e recebe as cenas, com ou sem o CORS no jogo. Por isso, o CORS não protege a API. O que entra na base decidem-no a lista fechada dos campos e as regras do schema e do service. Qualquer programa pode fazer pedidos a esta API, porque o jogo não verifica quem pede.
+
 ### Paragem 1
 
 O browser já deixa o editor ler as respostas da API, porque o jogo diz, em cada resposta, que confia na origem do editor.
-
-Pensa antes de continuares: um colega faz o mesmo pedido num script do Node, sem browser, e sem o CORS no jogo. Recebe as cenas? A resposta: recebe. O CORS é uma regra do browser, para proteger quem o usa, e o Node não a cumpre. Por isso, o CORS não protege a API: protegem-na a lista fechada dos campos e as regras do schema e do service.
 
 ## Fase 2: O cliente da API junta os pedidos num só ficheiro
 
@@ -242,7 +242,7 @@ Crias o cliente da API, o único ficheiro do editor que faz pedidos, e uma lista
    }
    ```
 
-   A `listarCenas` é a que os componentes vão usar. A `pedir`, sem `export`, faz o `fetch` e devolve o corpo, ou lança um erro com uma mensagem pronta a mostrar.
+   A `listarCenas` é a que os componentes vão usar. A `pedir`, sem `export`, faz o `fetch` e devolve o corpo, ou lança um erro com uma mensagem pronta a mostrar. Se a API mudar para a porta 3001, muda só a `ENDERECO_DA_API`, neste ficheiro: os componentes não sabem onde está a API.
 
 2. No explorador, na pasta `editor/src`, cria a pasta `componentes`. Dentro dela, cria `ListaDeCenas.jsx` com este conteúdo:
 
@@ -308,13 +308,11 @@ Crias o cliente da API, o único ficheiro do editor que faz pedidos, e uma lista
 
 4. Guarda os três ficheiros. O que deves ver no browser, que o Vite atualiza sozinho: "As cenas" e, por baixo, as cinco cenas da primeira página, da `Atrás do balcão (carregador)` à `A porta principal (porta-principal)`. Se a página não mudar, recarrega-a.
 
-5. No separador "Rede", recarrega a página e procura os pedidos `cenas?pagina=1`. O que deves ver: dois pedidos iguais, os dois com o código 200, e as mesmas duas linhas `GET /api/cenas?pagina=1` no primeiro terminal. Em desenvolvimento, o React corre o efeito duas vezes quando o componente aparece, para apanhar os efeitos mal escritos.
+5. No separador "Rede", recarrega a página e procura os pedidos `cenas?pagina=1`. O que deves ver: dois pedidos iguais, com o código 200 ou 304, e as mesmas duas linhas `GET /api/cenas?pagina=1` no primeiro terminal. O 304 quer dizer que o browser já tinha esta resposta guardada, e que o jogo lhe disse que não mudou. Em desenvolvimento, o React corre o efeito duas vezes quando o componente aparece, para apanhar os efeitos mal escritos.
 
 ### Paragem 2
 
 O editor mostra a primeira página da lista, e o único ficheiro que fala com a API é o `api.js`.
-
-Pensa antes de continuares: se a API mudasse para a porta 3001, quantos ficheiros do editor tinhas de mudar? A resposta: um, o `api.js`, na `ENDERECO_DA_API`. Os componentes chamam a `listarCenas` e não sabem onde está a API.
 
 ## Fase 3: Uma lista tem quatro estados
 
@@ -383,15 +381,13 @@ Vês o que a lista faz com o jogo parado. Depois, dás-lhe os quatro estados de 
 
 4. No primeiro terminal, liga o jogo outra vez com `npm run dev`, e recarrega o editor. O que deves ver: as cinco cenas da primeira página.
 
-5. Falta ver a lista vazia. No efeito, troca `listarCenas(1)` por `listarCenas(4)`, guarda e recarrega a página do editor. O Vite atualiza o componente quando guardas, mas não volta a correr o efeito, e por isso recarregas. O que deves ver: `Não há cenas nesta página.`. A API respondeu 200, com a lista vazia, porque o jogo só tem três páginas: é um estado normal, e não um erro.
+5. Falta ver a lista vazia. No efeito, troca `listarCenas(1)` por `listarCenas(4)`, guarda e recarrega a página do editor. O Vite atualiza o componente quando guardas, mas não volta a correr o efeito, e por isso recarregas. O que deves ver: `Não há cenas nesta página.`. A API respondeu 200, com a lista vazia, porque o jogo só tem três páginas: é um estado normal, e não um erro. É o quarto estado da lista, e a variável `estado` só tem três valores. A lista vazia é a `"pronta"` com zero cenas: distingue-a o `if (pagina.cenas.length === 0)`, e não a variável `estado`.
 
    Repõe `listarCenas(1)`, guarda e recarrega. O que deves ver: outra vez as cinco cenas.
 
 ### Paragem 3
 
 A lista mostra os quatro estados: a mensagem enquanto espera, o erro quando o jogo está parado, a lista vazia e a lista com as cenas.
-
-Pensa antes de continuares: a lista tem quatro estados, mas a variável `estado` só tem três valores. Onde está o quarto? A resposta: a lista vazia é a pronta com a página sem cenas. Vê-se na página que chegou, e por isso não se guarda à parte.
 
 ## Fase 4: A página da lista muda com os botões
 
@@ -465,9 +461,13 @@ O número da página passa a ser estado do componente, e os botões "Anterior" e
 
 5. Antes de carregares em "Seguinte", prevê que cenas vêm na página 2, com a ordem do passo 6. Carrega em "Seguinte".
 
-   O que deves ver: `A sala 12 (sala-12)`, `A secretaria (secretaria)`, `O alarme (fim-alarme), final`, `Fechado no ginásio (fim-ginasio), final` e `A ronda das 23h (fim-ronda), final`, com `Página 2 de 3`. No separador "Rede", um pedido novo, `cenas?pagina=2`, com o código 200.
+   O que deves ver: `A sala 12 (sala-12)`, `A secretaria (secretaria)`, `O alarme (fim-alarme), final`, `Fechado no ginásio (fim-ginasio), final` e `A ronda das 23h (fim-ronda), final`, com `Página 2 de 3`. No separador "Rede", um pedido novo, `cenas?pagina=2`, com o código 200 ou 304.
 
 6. Carrega outra vez em "Seguinte". O que deves ver: só `Cá fora! (fim-telhado), final`, `Página 3 de 3`, e o "Seguinte" desligado. Volta à página 1 com o "Anterior".
+
+7. Vê agora para que serve a lista do fim do efeito. Troca `}, [numeroDaPagina]);` por `}, []);`, guarda e recarrega a página do editor. Carrega em "Seguinte". O que deves ver: o "Anterior" liga-se, mas ficam as mesmas cinco cenas, com `Página 1 de 3`, e o separador "Rede" não tem nenhum pedido novo. O número mudou para 2, mas o efeito não voltou a correr.
+
+   Repõe `}, [numeroDaPagina]);`, guarda e recarrega. O "Seguinte" volta a mostrar a página 2.
 
 ### Paragem 4
 
@@ -552,11 +552,9 @@ export default function ListaDeCenas() {
 
 O efeito é a única parte que fala com a API, e corre outra vez quando o `numeroDaPagina` muda. Os botões só mudam o `numeroDaPagina`, e os `if` do fim desenham o que o efeito deixou no estado.
 
-Pensa antes de continuares: o que acontecia se tirasses o `numeroDaPagina` da lista do fim do efeito? A resposta: os botões mudavam o número, mas a lista ficava na página 1, porque o efeito não voltava a correr.
-
 ## Fase 5: O formulário envia os dados com um POST
 
-O editor ganha o formulário de uma cena nova, com os campos do formulário do passo 5, e envia a cena à API com um `POST`. Depois de criada a cena, a lista volta a pedir a página, para a mostrar. Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post) e [Antes de um POST, o browser pergunta](../07-integracao-react-e-formularios.md#antes-de-um-post-o-browser-pergunta).
+O editor ganha o formulário de uma cena nova, com os campos do formulário do passo 5, e envia a cena à API com um `POST`. Depois de criada a cena, a lista volta a pedir a página, para a mostrar. Rever: [Cada campo guarda no estado o que se escreve](../07-integracao-react-e-formularios.md#cada-campo-guarda-no-estado-o-que-se-escreve), [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post) e [Antes de um POST, o browser pergunta](../07-integracao-react-e-formularios.md#antes-de-um-post-o-browser-pergunta).
 
 1. O cliente da API ganha o pedido que cria uma cena. Em `editor/src/api.js`, no fim do ficheiro, acrescenta:
 
@@ -774,17 +772,17 @@ O editor ganha o formulário de uma cena nova, com os campos do formulário do p
 
    O que deves ver: `A cena arquivo foi criada.` por baixo do botão, os campos vazios, e `O arquivo (arquivo)` no topo da lista. No primeiro terminal, três linhas novas: `OPTIONS /api/cenas`, `POST /api/cenas` e `GET /api/cenas?pagina=1`. O `OPTIONS` é o pedido de verificação do browser, antes do `POST` com JSON, e o `GET` é a lista a voltar a pedir a página.
 
-8. Provoca agora um envio errado: com os campos todos em branco, carrega em "Criar a cena". O que deves ver: `A cena não foi criada: A escolha 1 leva à cena , que não existe`. No separador "Rede", o `POST` com o código 409. A API recusou, e bem, mas a mensagem fala só da escolha, quando faltam os campos todos, e quem preenche não sabe o que corrigir.
+   Antes do `GET` não há nenhum `OPTIONS`. O browser só faz a pergunta antes de um `POST` com o corpo em JSON, de um `PATCH` ou de um `DELETE`, e um `GET` simples vai direto. Se enviares outra cena logo a seguir, o `OPTIONS` pode não aparecer, porque o browser guarda a resposta da pergunta durante uns segundos.
+
+8. Provoca agora um envio errado: com os campos todos em branco, carrega em "Criar a cena". O que deves ver: `A cena não foi criada: A escolha 1 leva à cena , que não existe`. No separador "Rede", aparece uma linha `cenas` com o código 409: é o `POST`. A linha `cenas` com o 204, quando aparece, é a do `OPTIONS`. A API recusou, e bem, mas a mensagem fala só da escolha, quando faltam os campos todos, e quem preenche não sabe o que corrigir.
 
 ### Paragem 5
 
 O formulário cria cenas na API, a lista mostra a cena nova, e um envio que a API recusa mostra a mensagem dela.
 
-Pensa antes de continuares: porque é que o `OPTIONS` aparece antes do `POST`, e nunca antes do `GET` da lista? A resposta: o browser faz o pedido de verificação antes de um `POST` com o corpo em JSON, ou de um `DELETE`, como diz o comentário do middleware. Um `GET` simples vai direto, e o CORS só decide se o editor pode ler a resposta. Se enviares outra cena logo a seguir, o `OPTIONS` pode não aparecer: o browser guarda a resposta da verificação durante uns segundos.
-
 ## Fase 6: A validação no browser ajuda, a do servidor decide
 
-O formulário passa a verificar os campos antes de enviar, com uma mensagem em cada campo errado. Depois, vês que a API continua a decidir, também no que o browser não pode saber, e o botão passa a desligar-se enquanto o pedido não volta. Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide).
+O formulário passa a verificar os campos antes de enviar, com uma mensagem em cada campo errado. Depois, vês que a API continua a decidir, também no que o browser não pode saber, e o botão passa a desligar-se enquanto o pedido não volta. Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide) e [O botão espera pela resposta](../07-integracao-react-e-formularios.md#o-botão-espera-pela-resposta).
 
 1. Em `editor/src/componentes/FormularioDeCena.jsx`, a seguir à constante `CAMPOS_VAZIOS`, acrescenta a função que verifica os campos:
 
@@ -898,9 +896,9 @@ O formulário passa a verificar os campos antes de enviar, com uma mensagem em c
 
 9. Por último, passa por cima da verificação do browser, como faria quem enviasse o pedido sem o formulário. Na `aoSubmeter`, troca a linha `const errosDosCampos = validarCena(campos);` por `const errosDosCampos = {};` e guarda. Põe o destino `corredor`, um título só com espaços, e envia.
 
-   Agora a mensagem é `A cena não foi criada: O título é obrigatório`, e no separador "Rede" o `POST` tem o código 400. O browser já não verificou, e a mensagem é a do schema do jogo, que recusou o título vazio. Repõe a linha `const errosDosCampos = validarCena(campos);` e guarda.
+   Agora a mensagem é `A cena não foi criada: O título é obrigatório`, e no separador "Rede" a linha do `POST` tem o código 400. O browser já não verificou, e a mensagem é a do schema do jogo, que recusou o título vazio. Um pedido feito na consola, ou por outro programa, também não passa pelo formulário, e é a API que protege a base. A verificação do browser serve a quem preenche: diz logo o que corrigir e poupa um pedido. Repõe a linha `const errosDosCampos = validarCena(campos);`, guarda e envia outra vez. O que deves ver: `Escreve o título da cena.`, e nenhum pedido novo.
 
-10. Falta uma última coisa que o browser pode fazer por quem preenche: não deixar enviar a mesma cena duas vezes. Com dois cliques seguidos em "Criar a cena", saem dois `POST`, e o segundo volta com o 409 do código repetido. A mensagem dele substitui "A cena ... foi criada", e quem preenche lê que a cena não foi criada, quando foi. A seguir à linha `const [erros, setErros] = useState({});`, acrescenta o estado do envio:
+10. Falta uma última coisa que o browser pode fazer por quem preenche: não deixar enviar a mesma cena duas vezes. Com dois cliques muito seguidos em "Criar a cena", podem sair dois `POST`, e o segundo volta com um erro, quase sempre o 409 do código repetido. A mensagem dele substitui "A cena ... foi criada", e quem preenche lê que a cena não foi criada, quando foi. A seguir à linha `const [erros, setErros] = useState({});`, acrescenta o estado do envio:
 
     ```jsx
       // Se há um pedido a caminho. Enquanto é true, o botão fica desligado.
@@ -944,13 +942,11 @@ O formulário passa a verificar os campos antes de enviar, com uma mensagem em c
 
 O formulário mostra a mensagem de cada campo antes de enviar. Mostra também as recusas da API: o código repetido, o destino que não existe e o título vazio, quando o browser não verifica. Enquanto um pedido não volta, o botão fica desligado. O teu `FormularioDeCena.jsx` tem de ficar igual ao da pasta [fechado-na-escola-passo-08](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/editor/src/componentes/FormularioDeCena.jsx), nos exemplos.
 
-Pensa antes de continuares: se o browser já recusa o título vazio, para que serve o schema do jogo recusá-lo também? A resposta: o browser só verifica o que passa pelo formulário do editor. Um pedido feito na consola, ou por outro programa, chega à API sem passar por ele, e é a API que protege a base. A verificação do browser poupa um pedido e diz a quem preenche o que corrigir.
-
 ## Fase 7: Um commit guarda uma fotografia do projeto
 
 Confirmas que o commit leva o editor sem os pacotes nem a cadeia de ligação, e guardas o passo 8. Rever: [Um commit guarda uma fotografia do projeto](../03-arquitetura-e-setup-node.md#um-commit-guarda-uma-fotografia-do-projeto).
 
-1. No menu "Terminal", escolhe "New Terminal": o terceiro terminal fica na pasta do jogo, e os outros dois continuam com o jogo e o editor. Nele, corre `git status`. O que deves ver: em "Changes not staged for commit" (alterações por preparar), `modified: src/server.js`. Em "Untracked files" (ficheiros que o Git ainda não segue), a pasta `editor/`.
+1. Abre um terceiro terminal, que fica na pasta do jogo. Os outros dois continuam com o jogo e o editor. Nele, corre `git status`. O que deves ver: em "Changes not staged for commit" (alterações por preparar), `modified: src/server.js`. Em "Untracked files" (ficheiros que o Git ainda não segue), a pasta `editor/`.
 
 2. Confirma que a cadeia de ligação do Atlas não está em nenhum ficheiro que vai para o Git:
 
@@ -967,7 +963,7 @@ Confirmas que o commit leva o editor sem os pacotes nem a cadeia de ligação, e
    git status
    ```
 
-   O que deves ver: em "Changes to be committed" (alterações para guardar), o `src/server.js` e treze ficheiros novos da pasta `editor`, como o `editor/src/api.js` e os dois componentes. Nenhum é do `node_modules`: o `.gitignore` que o Vite pôs na pasta do editor deixa-o de fora, como o da raiz deixa o do jogo.
+   O que deves ver: em "Changes to be committed" (alterações para guardar), o `src/server.js` e treze ficheiros novos da pasta `editor`, como o `editor/src/api.js` e os dois componentes. Nenhum é do `node_modules`: o `.gitignore` que o Vite pôs na pasta do editor deixa-o de fora, como o da raiz deixa o do jogo. Quem copiar o teu projeto corre `npm install` na pasta `editor`, que instala os mesmos pacotes pelo `package-lock.json`, e depois `npm run dev`.
 
 4. Faz o commit e vê o histórico:
 
@@ -982,9 +978,7 @@ Confirmas que o commit leva o editor sem os pacotes nem a cadeia de ligação, e
 
 ### Paragem 7
 
-O passo 8 está guardado no Git, o jogo e o editor estão parados, e o teu projeto está igual à pasta [fechado-na-escola-passo-08](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/README.md), o ponto de partida do passo 9. O passo 9 faz-se em Sistemas de Informação, e continua este projeto. Não há envio. O professor vê o passo 8 na sala, durante a aula: no teu editor, a falha de rede da fase 3 e os envios errados da fase 6, e o commit.
-
-Pensa antes de continuares: o commit leva o editor, mas não os pacotes dele. Como é que um colega que copie o teu projeto põe o editor a correr? A resposta: na pasta `editor`, corre `npm install`, que instala os pacotes com as versões do `package-lock.json`, e depois `npm run dev`.
+O passo 8 está guardado no Git, o jogo e o editor estão parados, e o teu projeto está igual à pasta [fechado-na-escola-passo-08](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/README.md), o ponto de partida do passo 9. Só o `package-lock.json` do editor pode ter versões mais novas dos pacotes. O passo 9 faz-se em Sistemas de Informação, e continua este projeto. Não há envio: o professor vê o passo 8 na sala, durante a aula. No teu editor, vê a falha de rede da fase 3 e os envios errados da fase 6. No terminal, vê o commit.
 
 ## Se alguma coisa falhar
 
@@ -999,7 +993,7 @@ O seed escreve `O seed falhou`, ou o jogo não arranca e escreve `Não foi poss�
 
 ### O jogo reinicia e para, com "Failed running 'src/server.js'"
 
-O `server.js` tem um erro, e o `--watch` não arranca o jogo enquanto não o corrigires. Mais acima, antes das linhas que começam por `at`, está o tipo do erro, como `SyntaxError`, e o que está mal. No middleware do CORS, o erro mais comum é uma chaveta ou um parêntese a menos no fim, no `});`. Quando corrigires e guardares, o jogo volta a arrancar.
+O `server.js` tem um erro, e o `--watch` não arranca o jogo enquanto não o corrigires. Mais acima, antes das linhas que começam por `at`, está o tipo do erro, como `SyntaxError`, e o que está mal. No middleware do CORS, o erro mais comum é uma chaveta ou um parêntese a menos no fim, no `});`. Se faltar o `});` inteiro, a mensagem engana: diz `Unexpected reserved word` e aponta para a linha do `await ligarBaseDeDados();`, quase no fim do ficheiro. Quando corrigires e guardares, o jogo volta a arrancar.
 
 ### O npm run dev do editor escreve "address already in use"
 
@@ -1012,6 +1006,10 @@ O `npm run dev` do editor responde `sh: vite: command not found`. No Windows, a 
 ### O Vite escreveu outra porta
 
 O Vite escreve `Local:   http://localhost:5174/`, ou outra porta que não a 5173, e o editor diz `Não foi possível falar com o jogo. Confirma que está ligado.`, com o jogo ligado. Outro programa já tem a 5173, muitas vezes outro Vite, de outro projeto. O jogo só dá licença à origem `http://localhost:5173`, e a consola escreve `The 'Access-Control-Allow-Origin' header has a value 'http://localhost:5173' that is not equal to the supplied origin`. Fecha o outro programa e liga o editor outra vez. Não mudes a origem no `server.js`.
+
+### Found another Vite dev process for this project
+
+O `npm run dev` do editor escreve esta mensagem, com um endereço, e para. O editor já está ligado noutro terminal: usa esse, ou para-o com Ctrl+C e liga-o outra vez. Não uses o `--bypass-lock` que o Vite sugere, porque o segundo editor ficava noutra porta, e o jogo não lhe dá licença.
 
 ### O editor diz que não consegue falar com o jogo, mas o jogo está ligado
 
@@ -1039,7 +1037,7 @@ Todos os envios dão esta mensagem da API. Na `criarCena`, o `body` tem a `cena`
 
 ### A página recarrega e os campos ficam vazios
 
-Depois de "Criar a cena", a página recarrega, os campos ficam vazios, e o endereço passa a ter `?codigo=` e os outros campos. Falta o `evento.preventDefault();` no início da `aoSubmeter`, e o browser enviou o formulário ele próprio.
+Depois de "Criar a cena", a página recarrega, os campos ficam vazios, e o endereço passa a ter `?codigo=` e os outros campos. Falta o `evento.preventDefault();` no início da `aoSubmeter`, e o browser enviou o formulário ele próprio. A cena pode ter ficado criada na mesma: se, depois de corrigires, a API disser que o código já existe, usa outro código.
 
 ### O botão fica em "A enviar..." depois de uma recusa
 
