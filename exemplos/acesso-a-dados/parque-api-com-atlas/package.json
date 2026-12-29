@@ -1,0 +1,18 @@
+{
+  "name": "parque-api",
+  "version": "1.0.0",
+  "description": "API do parque ligada ao MongoDB Atlas com o Mongoose: a lista das atrações vem da base de dados.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.7"
+  }
+}

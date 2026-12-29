@@ -22,7 +22,7 @@ fechado-na-escola/
     ├── repositories/
     │   └── cenas.repository.js        insere, altera e apaga cenas
     ├── services/
-    │   └── cenas.service.js           ganha as regras do jogo que precisam da base
+    │   └── cenas.service.js           ganha as três regras do jogo
     ├── controllers/
     │   ├── cenas.controller.js        a lista fechada, o POST, o PATCH e o DELETE
     │   └── paginas.controller.js      não muda
@@ -43,7 +43,7 @@ fechado-na-escola/
 
 ## O que precisas
 
-- O projeto do passo 3, com o seu commit. Se não o tiveres, copia a pasta `fechado-na-escola-passo-03` dos exemplos de Sistemas de Informação ([no GitHub](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/exemplos/aplicacoes-em-browser/fechado-na-escola-passo-03/README.md)) para a tua pasta de trabalho, sem o `README.md`. Faz nela o `npm install` e o `.env` do "Como correr", sem ligar o jogo. Depois guarda-a no Git: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 3"`.
+- O projeto do passo 3, com o seu commit. Se não o tiveres, copia a pasta `fechado-na-escola-passo-03` dos exemplos de Sistemas de Informação ([no GitHub](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/exemplos/aplicacoes-em-browser/fechado-na-escola-passo-03/README.md)) para a tua pasta de trabalho, sem o `README.md`. Faz nela o `npm install`, o `.env` e o `npm run seed` do "Como correr", sem ligar o jogo. Guarda-a no Git: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 3"`.
 - O Node.js 22 ou mais recente, que confirmas com `node --version`.
 - O teu cluster do Atlas e internet, porque o jogo precisa da base.
 - O browser, com as ferramentas de programador (F12; no Mac, Cmd+Option+I).
@@ -59,7 +59,7 @@ fechado-na-escola/
 
    O que deves ver: `nothing to commit, working tree clean` (nada para guardar), e o commit do passo 3 no topo da lista. Se o `git status` mostrar ficheiros, faz o commit do passo 3 antes de continuares, como na fase 10 desse passo. Não ligues ainda o jogo: a fase 2 muda a base de dados a que ele se liga.
 
-2. Abre um segundo terminal, no menu "Terminal", com "New Terminal". O primeiro vai ter o jogo ligado, a partir da fase 2, e o segundo fica para os comandos.
+2. Abre um segundo terminal. O primeiro vai ter o jogo ligado, a partir da fase 2, e o segundo fica para os comandos.
 
 3. No browser, abre as ferramentas de programador no separador "Rede" ("Network") e confirma que "Disable cache" (desativar a cache) está marcado, como nos passos 2 e 3.
 
@@ -69,7 +69,13 @@ Se continuas o laboratório numa aula seguinte, abre a pasta e os dois terminais
 
 Escreves no contrato os três pedidos novos, antes de qualquer código: criar, alterar e apagar uma cena, com os códigos 201, 204 e 409. Como no passo 2, o contrato diz o que a API vai aceitar e responder. Rever: [O contrato ganha criar, alterar e apagar](../05-ligacao-segura-crud-e-regras-de-dominio.md#o-contrato-ganha-criar-alterar-e-apagar).
 
-1. Abre o `contrato-da-api.md`. A seguir ao primeiro parágrafo, o que diz que todas as respostas são JSON, acrescenta este, separado por uma linha em branco:
+1. Abre o `contrato-da-api.md`. O primeiro parágrafo diz que todas as respostas são JSON, e a de uma cena apagada não vai ter corpo. Troca-o por este:
+
+   ```markdown
+   Todas as respostas da API, de sucesso e de erro, são JSON, menos a de uma cena apagada, que não tem corpo. Os pedidos e as respostas que aqui não estão não fazem parte da API.
+   ```
+
+   A seguir, acrescenta outro parágrafo, separado por uma linha em branco:
 
    ```markdown
    Qualquer pedido pode ainda responder 500, com `{ "erro": "Erro interno do servidor" }`, se alguma coisa falhar dentro do servidor.
@@ -142,13 +148,11 @@ Escreves no contrato os três pedidos novos, antes de qualquer código: criar, a
    | 409 | uma escolha de outra cena leva a ela | erro |
    ```
 
-   Os 409 são de três tipos, e dizem o que partiria a história. São duas cenas com o mesmo código, uma escolha que leva a uma cena que não existe, e o início ou uma cena de destino apagados.
+   Os 409 são de três tipos, e dizem o que partiria a história. São duas cenas com o mesmo código, uma escolha que leva a uma cena que não existe, e o início ou uma cena de destino apagados. Não são 400, porque o pedido está bem escrito: o que não o deixa passar são as regras da história.
 
 ### Paragem 1
 
 O contrato tem os sete pedidos da API, os quatro que já tinha e os três novos, e a regra de cada campo do corpo. Compara o teu com o [contrato da pasta fechado-na-escola-passo-04](../../exemplos/acesso-a-dados/fechado-na-escola-passo-04/contrato-da-api.md), nos exemplos: o dele tem, a mais, a imagem do cabeçalho e a do rodapé.
-
-Pensa antes de continuares: o `DELETE /api/cenas/fim-ginasio` vai dar 409, porque a cena `escadas` tem uma escolha que leva lá. Porque é que não é um 400? A resposta: o pedido está bem escrito, e são os dados, como estão agora, que não o deixam passar. Se a escolha das escadas deixar de levar ao ginásio, o mesmo pedido passa e dá 204.
 
 ## Fase 2: A base de teste reconstrói-se com o seed
 
@@ -222,6 +226,8 @@ O jogo passa para uma base de teste, a `fechado-na-escola-teste`, onde vais cria
      await mongoose.connect(uri, { dbName: process.env.DB_NAME || "fechado-na-escola-teste" });
    ```
 
+   Se alguém apagar a linha do `DB_NAME`, o jogo liga-se na mesma à base de teste. O seed também corre, porque o nome dela acaba em `-teste`.
+
 5. Corre outra vez o seed, duas vezes seguidas:
 
    ```bash
@@ -244,8 +250,6 @@ O jogo passa para uma base de teste, a `fechado-na-escola-teste`, onde vais cria
 ### Paragem 2
 
 O jogo está ligado à base de teste, e o seed reconstrói-a com as onze cenas. Numa base com outro nome, o seed recusa-se a apagar.
-
-Pensa antes de continuares: se faltar a linha do `DB_NAME` no `.env`, a que base se liga o jogo, e o seed corre? A resposta: o jogo liga-se à `fechado-na-escola-teste`, o valor que a `ligarBaseDeDados` usa quando falta o `DB_NAME`. O nome acaba em `-teste`, e por isso o seed corre.
 
 ## Fase 3: Só passam os campos de uma lista fechada
 
@@ -325,6 +329,8 @@ Crias o primeiro pedido que escreve na base, o `POST /api/cenas`. O corpo do ped
      return cena;
    }
    ```
+
+   As regras de cada campo, de que o comentário fala, escreves-as na fase 5. Até lá, o schema só tem os tipos.
 
 5. No service, a função que cria passa os dados ao repository. Em `src/services/cenas.service.js`, substitui a linha do `import` por esta, que pede também a `inserirCena`:
 
@@ -598,8 +604,6 @@ export async function criar(req, res) {
 
 O pedido entra pela `criar`, que entrega o `req.body` à `lerCamposDaCena` e só continua com os `dados` que ela copiou. As três funções do meio são as do passo 2, e não mudaram.
 
-Pensa antes de continuares: um `POST` com `{ "codigo": "cave", "titulo": "", "texto": "", "final": false }` passa a lista fechada? A resposta: passa. Os quatro campos estão na lista, e os três textos são textos, mesmo vazios. A lista fechada vê a forma do pedido, e não os valores.
-
 ## Fase 4: O middleware de erros responde em JSON
 
 Provocas dois erros, um corpo que não é JSON e uma falha dentro do servidor, e vês que o Express responde com uma página HTML. Depois acrescentas ao `server.js` o middleware de erros, com quatro parâmetros, que responde em JSON, como diz o contrato. Rever: [O middleware de erros responde em JSON](../05-ligacao-segura-crud-e-regras-de-dominio.md#o-middleware-de-erros-responde-em-json).
@@ -659,7 +663,7 @@ Provocas dois erros, um corpo que não é JSON e uma falha dentro do servidor, e
    // dos pedidos à API acabam no middleware de erros, no fim deste ficheiro.
    ```
 
-4. Guarda e repete, na consola, o pedido da lista. O que deves ver: `500 {"erro":"Erro interno do servidor"}`. No primeiro terminal, `Erro interno: Cena.fnd is not a function`. A causa continua a ser o nome mal escrito, mas agora fica no terminal, e quem pede só recebe o 500 do contrato.
+4. Guarda e repete, na consola, o pedido da lista. O que deves ver: `500 {"erro":"Erro interno do servidor"}`. No primeiro terminal, `Erro interno: Cena.fnd is not a function`. A causa continua a ser o nome mal escrito, mas agora só aparece no terminal, onde a vê quem programa. Quem joga não precisa dela, e uma mensagem interna mostrava nomes de ficheiros, de funções ou de coleções a quem quisesse atacar o jogo.
 
 5. Prevê o que dá agora o corpo partido. Depois, na consola, repete-o:
 
@@ -675,8 +679,6 @@ Provocas dois erros, um corpo que não é JSON e uma falha dentro do servidor, e
 
 Um corpo que não é JSON dá 400, e uma falha no servidor dá 500, os dois em JSON e sem os caminhos dos teus ficheiros. A razão da falha fica no terminal.
 
-Pensa antes de continuares: porque é que a resposta 500 não leva a mensagem do erro, como `Cena.fnd is not a function`? A resposta: a mensagem interessa a quem programa, e está no terminal. Quem usa o jogo não precisa dela, e uma mensagem interna pode mostrar nomes de ficheiros, de funções ou de coleções a quem o quer atacar.
-
 ## Fase 5: As regras de cada campo ficam no schema
 
 Mostras que a API aceita uma cena sem título nem texto, e passas as regras de cada campo para o schema do modelo. O middleware de erros ganha um caso, para o `ValidationError` do Mongoose responder 400. Rever: [As regras de cada campo ficam no schema](../05-ligacao-segura-crud-e-regras-de-dominio.md#as-regras-de-cada-campo-ficam-no-schema).
@@ -687,9 +689,9 @@ Mostras que a API aceita uma cena sem título nem texto, e passas as regras de c
    await pedir("POST", "/api/cenas", { codigo: "vazia", titulo: "   ", texto: "", final: false });
    ```
 
-   O que deves ver: `201`, e a cena criada, com o título `"   "` e o texto `""`. No outro separador, a página `http://localhost:3000/cenas/vazia` tem um título em branco, nenhum texto e nenhuma escolha: o jogador ficava preso numa cena que não diz nada. A lista fechada deixou passar, porque os campos e os tipos estão certos.
+   O que deves ver: `201`, e a cena criada, com o título `"   "` e o texto `""`. No outro separador, a página `http://localhost:3000/cenas/vazia` tem um título em branco, nenhum texto e nenhuma escolha: o jogador ficava preso numa cena que não diz nada. A lista fechada deixou passar, porque os campos e os tipos estão certos: um texto vazio também é um texto. Ela vê a forma do pedido, e não os valores.
 
-2. As regras passam para o modelo. Em `src/models/cena.model.js`, substitui o `escolhaSchema` por esta versão, com as regras de cada escolha:
+2. As regras passam para o schema do modelo, por onde passa tudo o que cria cenas, também o seed. Se ficassem no controller, só protegiam os pedidos que passam por ele. As alterações precisam ainda de uma opção, que vês na fase 6. Em `src/models/cena.model.js`, substitui o `escolhaSchema` por esta versão, com as regras de cada escolha:
 
    ```js
    const escolhaSchema = new mongoose.Schema(
@@ -894,11 +896,9 @@ app.listen(PORTA, (erro) => {
 
 Um pedido percorre o ficheiro de cima para baixo: o registo, a leitura do corpo, as rotas da API e das páginas, e o middleware final. Só um pedido que acaba num erro salta para o middleware de erros, no fim.
 
-Pensa antes de continuares: porque é que as regras dos campos ficam no schema, e não no controller, ao lado da lista fechada? A resposta: no schema, protegem tudo o que escreve cenas, também o seed. No controller, só protegiam os pedidos que passam por ele.
-
 ## Fase 6: Alterar um documento pede duas opções
 
-Crias o `PATCH /api/cenas/:codigo` e usas-o para ligar a secretaria ao arquivo. Escrito só com os dois primeiros argumentos, o `findOneAndUpdate` tem duas surpresas, e a documentação do Mongoose diz que opções as resolvem. Rever: [Alterar um documento pede duas opções](../05-ligacao-segura-crud-e-regras-de-dominio.md#alterar-um-documento-pede-duas-opções).
+Crias o `PATCH /api/cenas/:codigo` e usa-lo para ligar a secretaria ao arquivo. Escrito só com os dois primeiros argumentos, o `findOneAndUpdate` tem duas surpresas, e a documentação do Mongoose diz que opções as resolvem. Rever: [Alterar um documento pede duas opções](../05-ligacao-segura-crud-e-regras-de-dominio.md#alterar-um-documento-pede-duas-opções).
 
 1. O `findOneAndUpdate` procura um documento com um filtro e muda os campos recebidos, como o `findByIdAndUpdate` do guia, mas pelo filtro que lhe dás. No fim de `src/repositories/cenas.repository.js`, acrescenta esta primeira versão:
 
@@ -1058,11 +1058,23 @@ Crias o `PATCH /api/cenas/:codigo` e usas-o para ligar a secretaria ao arquivo. 
 
 10. Joga até ao arquivo. No outro separador, abre `http://localhost:3000/`, carrega em "Começar", depois em "Sair para o corredor" e em "Entrar na secretaria". O que deves ver: a secretaria tem duas escolhas, e "Abrir a porta do arquivo" leva à página do arquivo, de onde voltas à secretaria.
 
+11. Vê agora o que acontecia se o `PATCH` da secretaria levasse só a escolha nova, que é a segunda da tua lista:
+
+    ```js
+    await pedir("PATCH", "/api/cenas/secretaria", { escolhas: [secretaria[1]] });
+    ```
+
+    No outro separador, abre `http://localhost:3000/cenas/secretaria`. O que deves ver: só "Abrir a porta do arquivo". A escolha de voltar ao corredor com a chave perdeu-se, porque a lista do pedido substituiu a lista inteira. Repõe as duas:
+
+    ```js
+    await pedir("PATCH", "/api/cenas/secretaria", { escolhas: secretaria });
+    ```
+
+    O que deves ver: `200`, com as duas escolhas na resposta.
+
 ### Paragem 6
 
 O `PATCH` altera só os campos que vêm no corpo, responde com a cena depois da alteração e recusa os valores que o schema não aceita. A secretaria leva ao arquivo, e o arquivo à secretaria.
-
-Pensa antes de continuares: o `PATCH` da secretaria levou as duas escolhas, também a que ela já tinha. O que acontecia se levasse só a nova? A resposta: a secretaria ficava só com a escolha do arquivo, e perdia a de voltar ao corredor com a chave. Num `PATCH`, a lista de escolhas substitui a lista inteira, como diz o contrato.
 
 ## Fase 7: Uma regra que precisa da base fica no service
 
@@ -1284,7 +1296,7 @@ Mostras que a API deixa partir a história e escreves no service as três regras
      if (cena === null) {
        return { resultado: "nao-existe" };
      }
-     if (codigo === CENA_INICIAL) {
+     if (cena.codigo === CENA_INICIAL) {
        return { resultado: "e-o-inicio" };
      }
      // Regra do jogo: uma cena só sai da história quando nenhuma escolha leva
@@ -1297,6 +1309,8 @@ Mostras que a API deixa partir a história e escreves no service as três regras
      return { resultado: "apagada" };
    }
    ```
+
+   A regra das cenas de destino precisa de ir à base, porque só a base sabe que escolhas existem agora. A do início compara o código da cena que a base devolveu, e não o do pedido. Com um espaço a mais, como em `" inicio"`, o Mongoose encontra a cena na mesma, porque o `trim` do schema também limpa o que se procura.
 
 9. No controller, substitui o `import` por este, com as seis funções do service:
 
@@ -1367,7 +1381,7 @@ Mostras que a API deixa partir a história e escreves no service as três regras
     | A `fim-ginasio` | 409, com `{"erro":"A cena fim-ginasio não se pode apagar, porque uma escolha da cena escadas leva a ela"}` |
     | O `arquivo` | 409, com `{"erro":"A cena arquivo não se pode apagar, porque uma escolha da cena secretaria leva a ela"}` |
 
-    O 204 escreve só `204`, sem nada à frente, porque o `end()` termina a resposta sem corpo. Os três 409 são pedidos bem escritos que o estado da história não deixa passar.
+    O 204 escreve só `204`, sem nada à frente, porque o `end()` termina a resposta sem corpo. Os três 409 são pedidos bem escritos que as regras da história não deixam passar. Se a escolha das escadas deixar de levar ao ginásio, o `DELETE` da `fim-ginasio` passa e dá 204.
 
 ### Paragem 7
 
@@ -1504,7 +1518,7 @@ export async function apagarCena(codigo) {
   if (cena === null) {
     return { resultado: "nao-existe" };
   }
-  if (codigo === CENA_INICIAL) {
+  if (cena.codigo === CENA_INICIAL) {
     return { resultado: "e-o-inicio" };
   }
   // Regra do jogo: uma cena só sai da história quando nenhuma escolha leva
@@ -1520,11 +1534,9 @@ export async function apagarCena(codigo) {
 
 As três funções de cima são as do passo 2, e as de baixo aplicam as regras do jogo antes de pedir ao repository que escreva. Nenhuma sabe de códigos HTTP: as de baixo dizem o que aconteceu em `resultado`, e o controller escolhe o código.
 
-Pensa antes de continuares: a regra do início e a das cenas de destino estão as duas na `apagarCena`. Qual delas precisa mesmo de ir à base, e qual não? A resposta: a das cenas de destino precisa, porque só a base sabe que escolhas existem agora. A do início não, porque compara só o código do pedido. Fica no service por ser uma regra do jogo, ao lado das outras do `DELETE`.
-
 ## Fase 8: Cada linha do contrato verifica-se com um pedido
 
-Reconstróis a base de teste e verificas cada linha nova do contrato com um pedido, pela ordem de uma tabela. Depois confirmas no Atlas e jogas até ao arquivo. Rever: [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
+Reconstróis a base de teste, verificas o contrato com os treze pedidos de uma tabela, confirmas no Atlas e jogas até ao arquivo. As linhas do contrato que a tabela não tem, como o 204 do `DELETE`, já as viste na fase 7. Rever: [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
 
 1. No segundo terminal, reconstrói a base de teste:
 
@@ -1608,6 +1620,8 @@ Reconstróis a base de teste e verificas cada linha nova do contrato com um pedi
    | 12 | Apagar uma cena que não existe | 404, com `{"erro":"Não existe a cena cave"}` |
    | 13 | Um corpo que não é JSON | 400, com `{"erro":"O corpo do pedido não é JSON válido"}` |
 
+   O pedido 11 não apagou o arquivo. Para o conseguires apagar, a ordem conta: primeiro, um `PATCH` à secretaria com a lista sem a escolha do arquivo, e só depois o `DELETE`. Não o faças agora, porque os passos seguintes contam com o arquivo.
+
 4. Se alguma linha não conferir, descobre se o erro está no código ou no contrato, corrige-o e volta a fazer o pedido dessa linha. Os pedidos 1 e 6 mudam a base: se repetires a lista desde o princípio, corre antes o seed. Para saber onde procurar, segue o caminho de um `POST` pelo jogo:
 
    ```mermaid
@@ -1627,19 +1641,17 @@ Reconstróis a base de teste e verificas cada linha nova do contrato com um pedi
 
 5. No Atlas, no "Data Explorer", abre a coleção `cenas` da base `fechado-na-escola-teste` e carrega no botão de atualizar. O que deves ver: doze documentos, com o `arquivo` entre eles, e a `secretaria` com as duas escolhas. A API disse que criou e que alterou, e a base confirma. Na base `fechado-na-escola`, a secretaria continua com uma só escolha.
 
-6. Joga até ao arquivo, como no fim da fase 6: no outro separador, abre `http://localhost:3000/`, carrega em "Começar", em "Sair para o corredor" e em "Entrar na secretaria". O que deves ver: a escolha "Abrir a porta do arquivo" leva à página "O arquivo", e "Voltar à secretaria" traz-te de volta.
+6. Joga até ao arquivo, como no passo 10 da fase 6: no outro separador, abre `http://localhost:3000/`, carrega em "Começar", em "Sair para o corredor" e em "Entrar na secretaria". O que deves ver: a escolha "Abrir a porta do arquivo" leva à página "O arquivo", e "Voltar à secretaria" traz-te de volta.
 
 ### Paragem 8
 
 A API dá as treze respostas da tabela, com os códigos 200, 201, 400, 404 e 409, e a base de teste tem o arquivo, ligado à secretaria.
 
-Pensa antes de continuares: o pedido 11 não apagou o arquivo. O que tens de fazer, e por que ordem, para o conseguir apagar? A resposta: primeiro, um `PATCH` à secretaria com a lista de escolhas sem a do arquivo, só com a de voltar ao corredor. Depois, o `DELETE` do arquivo, que já não é destino de nenhuma escolha, e dá 204.
-
 ## Fase 9: Um commit guarda uma fotografia do projeto
 
 Confirmas que a cadeia de ligação não está em nenhum ficheiro que vai para o Git, e guardas o passo 4 num commit. Rever: [Um commit guarda uma fotografia do projeto](../03-arquitetura-e-setup-node.md#um-commit-guarda-uma-fotografia-do-projeto).
 
-1. No segundo terminal, corre `git status`. O que deves ver: em "Changes not staged for commit" (alterações por preparar), como `modified`, o `.env.example`, o `contrato-da-api.md` e oito ficheiros de `src`. São o `server.js`, o `seed.js` e um ficheiro de cada uma destas pastas: `db`, `models`, `repositories`, `services`, `controllers` e `rotas`. Não há ficheiros novos, e o `.env` não aparece, porque o `.gitignore` o deixa de fora.
+1. No segundo terminal, corre `git status`. O que deves ver: em "Changes not staged for commit" (alterações por preparar), como `modified`, o `.env.example`, o `contrato-da-api.md` e oito ficheiros de `src`. São o `server.js`, o `seed.js` e um ficheiro de cada uma destas pastas: `db`, `models`, `repositories`, `services`, `controllers` e `rotas`. Não há ficheiros novos, e o `.env` não aparece, porque o `.gitignore` o deixa de fora. Um colega que copie o teu projeto copia o `.env.example` para `.env` e escreve a sua cadeia de ligação na linha `MONGODB_URI=`. O `DB_NAME` já vem com a base de teste.
 
 2. A cadeia de ligação do Atlas tem `mongodb.net` no endereço do cluster. O `git grep` procura um texto nos ficheiros que o Git segue. Corre:
 
@@ -1663,9 +1675,7 @@ Confirmas que a cadeia de ligação não está em nenhum ficheiro que vai para o
 
 ### Paragem 9
 
-O passo 4 está guardado no Git, o jogo está parado, e o teu projeto está igual à pasta [fechado-na-escola-passo-04](../../exemplos/acesso-a-dados/fechado-na-escola-passo-04/README.md), o ponto de partida do passo 5. O [passo 5](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/laboratorios/05-formularios-e-validacao-laboratorio.md) faz-se em Sistemas de Informação, e continua este projeto. O professor vê o que este passo entrega na sala, no teu projeto, no commit e na base de teste.
-
-Pensa antes de continuares: o `.env.example` foi no commit, com `DB_NAME=fechado-na-escola-teste`, e o `.env` não. Um colega copia o teu projeto: o que tem de fazer para o jogo arrancar ligado à base de teste? A resposta: copia o `.env.example` para `.env`, como no "Como correr" dos exemplos, e escreve a sua cadeia de ligação na linha `MONGODB_URI=`. O `DB_NAME` já vem com a base de teste.
+O passo 4 está guardado no Git, e o jogo está parado. O contrato e a pasta `src` do teu projeto estão iguais aos da pasta [fechado-na-escola-passo-04](../../exemplos/acesso-a-dados/fechado-na-escola-passo-04/README.md), o ponto de partida do passo 5. O [passo 5](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/laboratorios/05-formularios-e-validacao-laboratorio.md) faz-se em Sistemas de Informação, e continua este projeto. O professor vê o que este passo entrega na sala, no teu projeto, no commit e na base de teste.
 
 ## Se alguma coisa falhar
 
@@ -1724,7 +1734,7 @@ Nesta pasta, o Git ainda não sabe o teu nome nem o teu email, o que acontece nu
 
 ## Desafios
 
-1. As cenas soltas. Depois das experiências, a base de teste pode ter cenas a que nenhuma escolha leva, e a que ninguém chega a jogar. Para teres o que mostrar, cria primeiro duas ou três com a `pedir`. Escreve um script, `src/apagar-soltas.js`, que mostra as cenas soltas da base de teste, sem contar a `inicio`, e só as apaga quando lhe juntas `--apagar` no fim do comando. Pista: o script do guia que apaga uma categoria tem a forma de que precisas, e o filtro escreve-se uma só vez.
+1. As cenas soltas. Depois das experiências, a base de teste pode ter cenas a que nenhuma escolha leva, e a que ninguém chega a jogar. Para teres o que mostrar, liga outra vez o jogo, cola na consola o bloco do passo 2 da fase 8 e cria duas ou três com a `pedir`. Escreve um script, `src/apagar-soltas.js`, que mostra as cenas soltas da base de teste, sem contar a `inicio`, e só as apaga quando lhe juntas `--apagar` no fim do comando. Pista: o script do guia que apaga uma categoria tem a forma de que precisas, e o filtro escreve-se uma só vez.
 2. A cena sem saída. Uma cena que não é final tem de ter pelo menos uma escolha, e uma cena final não pode ter nenhuma. Decide em que sítio fica esta regra, e escreve-a, com a resposta do contrato. Pista: num `PATCH` que só traz `{ "final": true }`, a regra precisa das escolhas que a cena já tem na base.
 
 ## Antes de terminares
