@@ -10,11 +10,11 @@ Usa o que viste em Sistemas de Informação sobre a base de dados e o primeiro s
 
 1. [Parte 1: Do browser à base de dados, por camadas](#parte-1-do-browser-à-base-de-dados-por-camadas)
 2. [Parte 2: Preparar o projeto do servidor](#parte-2-preparar-o-projeto-do-servidor)
-3. [Exemplo guiado: o esqueleto da API da papelaria](#exemplo-guiado-o-esqueleto-da-api-da-papelaria)
+3. [Exemplo guiado: o esqueleto da API do parque](#exemplo-guiado-o-esqueleto-da-api-do-parque)
 
 ## Parte 1: Do browser à base de dados, por camadas
 
-No tema anterior, fizeste perguntas à base de dados da papelaria no Atlas, pelo browser. Os utilizadores de uma aplicação não abrem o Atlas. Abrem a aplicação, e é ela que fala com a base de dados por eles.
+No tema anterior, fizeste perguntas à base de dados do parque no Atlas, pelo browser. Os utilizadores de uma aplicação não abrem o Atlas. Abrem a aplicação, e é ela que fala com a base de dados por eles.
 
 ### A tua aplicação tem três partes
 
@@ -29,14 +29,14 @@ A base de dados é o MongoDB Atlas, que já conheces. Corre nos servidores da Mo
 ```mermaid
 flowchart LR
     R["React<br/>no browser<br/>mostra e pede"] <-->|HTTP, com JSON| A["API em Node e Express<br/>no servidor<br/>regras e acesso aos dados"]
-    A <-->|Mongoose| M["MongoDB Atlas<br/>na internet<br/>base papelaria"]
+    A <-->|Mongoose| M["MongoDB Atlas<br/>na internet<br/>base parque"]
 ```
 
-O diagrama mostra as três partes e as duas conversas. Entre o React e a API, a conversa é em HTTP, com JSON no corpo: o React pede `GET /api/artigos` e recebe a lista dos artigos em JSON. Entre a API e o Atlas, a conversa não é em HTTP. Faz-se com o Mongoose, o pacote do npm que já usaste no cinema da escola, que liga a API ao MongoDB por uma ligação própria. Para se ligar, o Mongoose precisa de um endereço com o utilizador e a palavra-passe da base de dados. Entre o React e o Atlas não há conversa nenhuma.
+O diagrama mostra as três partes e as duas conversas. Entre o React e a API, a conversa é em HTTP, com JSON no corpo: o React pede `GET /api/atracoes` e recebe a lista das atrações em JSON. Entre a API e o Atlas, a conversa não é em HTTP. Faz-se com o Mongoose, o pacote do npm que já usaste no cinema da escola, que liga a API ao MongoDB por uma ligação própria. Para se ligar, o Mongoose precisa de um endereço com o utilizador e a palavra-passe da base de dados. Entre o React e o Atlas não há conversa nenhuma.
 
 ### A API responde com dados, e não com páginas
 
-Nos primeiros temas de Sistemas de Informação, o servidor também respondeu em JSON, só para se verem os dados. Depois passou a gerar as páginas com o EJS, que junta os dados a um modelo de página. Nesse caso, o servidor recebe o pedido, vai buscar os dados e responde com o HTML pronto a mostrar, e o browser só desenha o que recebe. Aqui, o mesmo Express responde com dados, em JSON, e é o React, dentro do browser, que constrói a página a partir deles.
+Nos primeiros temas de Sistemas de Informação, o servidor também respondeu em JSON, só para se verem os dados. Depois passou a gerar as páginas com o EJS, que junta os dados a um modelo de página. Aqui, o mesmo Express responde sempre com dados, e a página é trabalho do React:
 
 | | Sistemas de Informação | Linguagens de Programação |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ A cadeia de ligação é um **segredo**: um valor que dá acesso a alguma coisa,
 
 ### As regras ficam no servidor, para todos os clientes
 
-A outra razão que viste em Sistemas de Informação são as regras. Imagina a regra "não se vendem mais cadernos do que os que há em stock" só no React. Quem quiser contorna-a, porque pode enviar um pedido sem passar pelo formulário. O React pode avisar antes de enviar, mas só o servidor garante a regra.
+A outra razão que viste em Sistemas de Informação são as regras. Imagina a regra "uma volta não leva mais pessoas do que os lugares que tem" só no React. Quem quiser contorna-a, porque pode enviar um pedido sem passar pelo formulário. O React pode avisar antes de enviar, mas só o servidor garante a regra.
 
 Com as regras no servidor, há um só sítio para vários clientes. Hoje, o cliente é a tua interface em React. Amanhã, pode ser uma aplicação de telemóvel ou um programa que gera relatórios. Todos usam a mesma API, com as mesmas regras, sem cada um as repetir.
 
@@ -65,7 +65,7 @@ Com as regras no servidor, há um só sítio para vários clientes. Hoje, o clie
 
 Explicar um pedido é dizer, por ordem, quem faz o quê, onde corre e o que viaja, desde que o pedido sai do browser até a resposta lá chegar. É o que este tema te pede para saberes fazer.
 
-Na papelaria, o React quer mostrar os artigos com pouco stock, até 5 unidades. O pedido faz este caminho:
+No parque, o React quer mostrar as atrações com pouca gente na fila, até 5 pessoas. O pedido faz este caminho:
 
 ```mermaid
 sequenceDiagram
@@ -74,16 +74,16 @@ sequenceDiagram
     participant M as MongoDB Atlas
     Note over A: só a API conhece a cadeia de ligação
     A->>M: liga-se uma vez, quando arranca
-    R->>A: GET /api/artigos?stockMaximo=5
-    A->>M: a consulta dos artigos com stock até 5, pelo Mongoose
+    R->>A: GET /api/atracoes?filaMaxima=5
+    A->>M: a consulta das atrações com 5 pessoas na fila, ou menos
     M-->>A: os documentos que cumprem o filtro
     A-->>R: 200, com a lista em JSON
     R->>R: guarda a lista no estado e desenha-a
 ```
 
-Pela ordem, o componente React faz o `fetch` de `/api/artigos?stockMaximo=5` e espera pela resposta com `await`. A API recebe o pedido e pede ao Atlas, através do Mongoose, os artigos da coleção `artigos` com o stock até 5. Usa a ligação que abriu quando arrancou, com a cadeia de ligação que só ela conhece. O Atlas devolve os documentos, e a API responde 200, com a lista em JSON. O React guarda a lista no estado do componente e desenha-a.
+O componente React faz o `fetch` e espera pela resposta com `await`. A API pede ao Atlas as atrações da coleção `atracoes` com 5 pessoas na fila, ou menos, pela ligação que abriu quando arrancou. Depois responde 200, com a lista em JSON, que o React guarda no estado e desenha.
 
-A cadeia de ligação só é usada no arranque, na seta da ligação ao Atlas, dentro do servidor. Não viaja em nenhuma seta entre o React e a API: o browser fala só com a API, e nunca com o Atlas.
+A cadeia de ligação só é usada no arranque, na seta da ligação ao Atlas, dentro do servidor. Não viaja em nenhuma seta entre o React e a API.
 
 ### O servidor divide-se em quatro camadas
 
@@ -109,41 +109,41 @@ O pedido entra pelas rotas e desce camada a camada até ao repository, o único 
 | Service (serviço) | Aplica as regras da aplicação, com valores de JavaScript: números, textos, objetos e listas | Não usa `req` nem `res` |
 | Repository (repositório) | Escreve as consultas com o Mongoose, como o `find`, que procura documentos com um filtro | Não aplica regras nem escolhe respostas |
 
-As rotas são o índice da API: quem quiser saber que pedidos a API aceita, lê as rotas. O service tem regras como "o stock não pode ficar negativo" ou "um artigo com o stock abaixo do seu stock mínimo tem de ser encomendado". Como não sabe o que é um pedido HTTP, experimenta-se sozinho, chamando as suas funções com o `node`, sem browser e sem servidor ligado. Não é a pasta `services` do React do 11.º ano, que fazia os pedidos com `fetch`. O repository sabe o nome da coleção, e mais nenhuma camada sabe que a base de dados é o MongoDB.
+As rotas são o índice da API: quem quiser saber que pedidos a API aceita, lê as rotas. O service tem regras como "a fila nunca fica negativa" ou "uma atração com mais gente na fila do que lugares numa volta tem a fila longa". Como não sabe o que é um pedido HTTP, experimenta-se sozinho, chamando as suas funções com o `node`, sem browser e sem servidor ligado. Não é a pasta `services` do React do 11.º ano, que fazia os pedidos com `fetch`. O repository sabe o nome da coleção, e mais nenhuma camada sabe que a base de dados é o MongoDB.
 
-Os nomes estão em inglês porque são os que vais escrever nos nomes das pastas e dos ficheiros, como `src/controllers/artigos.controller.js`, e os que encontras na documentação. Cada camada é um ficheiro com algumas funções simples, para cada coleção da API. Para os artigos, há um ficheiro de rotas, um controller, um service e um repository. Não precisas de classes, de pacotes especiais nem de mais camadas do que estas quatro.
+Os nomes estão em inglês porque são os que vais escrever nos nomes das pastas e dos ficheiros, como `src/controllers/atracoes.controller.js`, e os que encontras na documentação. Cada camada é um ficheiro com algumas funções simples, para cada coleção da API. Para as atrações, há um ficheiro de rotas, um controller, um service e um repository. Não precisas de classes, de pacotes especiais nem de mais camadas do que estas quatro.
 
 O erro típico, quando o projeto ainda é pequeno, é escrever a regra e a consulta dentro da função da rota. Funciona, mas a mesma regra acaba copiada em várias rotas. Quando escreveres as camadas, pergunta em cada linha: isto é HTTP, regra ou base de dados?
 
 ### Um pedido atravessa as camadas sempre pela mesma ordem
 
-Dentro da API, o pedido dos artigos com pouco stock, `GET /api/artigos?stockMaximo=5`, passa pelas quatro camadas assim:
+Dentro da API, o pedido das atrações com pouca gente na fila, `GET /api/atracoes?filaMaxima=5`, passa pelas quatro camadas assim:
 
 | Camada | O que faz neste pedido |
 | --- | --- |
-| Rotas | Veem que é `GET /api/artigos` e passam o pedido à função do controller que lista artigos |
-| Controller | Lê o `stockMaximo` dos parâmetros de pesquisa, que chega como texto, `"5"`, e converte-o no número 5. Se vier e não for um número válido, responde 400, e o pedido acaba aqui. Se for válido, ou se não vier, chama o service |
-| Service | Pede ao repository os artigos com stock até ao limite. Se não viesse limite nenhum, pedia todos |
-| Repository | Executa no Atlas a consulta `{ stock: { $lte: 5 } }` na coleção `artigos` e devolve os documentos encontrados |
+| Rotas | Veem que é `GET /api/atracoes` e passam o pedido à função do controller que lista atrações |
+| Controller | Lê o `filaMaxima` dos parâmetros de pesquisa, que chega como texto, `"5"`, e converte-o no número 5. Se vier e não for um número válido, responde 400, e o pedido acaba aqui. Se for válido, ou se não vier, chama o service |
+| Service | Pede ao repository as atrações com a fila até ao limite, o número 5. Se não viesse limite nenhum, pedia todas |
+| Repository | Executa no Atlas a consulta `{ fila: { $lte: 5 } }` na coleção `atracoes` e devolve os três documentos encontrados: a Torre de queda, com 0 pessoas, a Roda gigante, com 4, e a Mina abandonada, com 2 |
 | Service | Devolve a lista ao controller |
 | Controller | Responde 200, com a lista em JSON |
 
-O `"5"` chega como texto, como em Sistemas de Informação, e a consulta é a do tema anterior, com o `$lte`, menor ou igual. Rever: [Tudo chega como texto](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/03-http-rotas-e-middleware.md#tudo-chega-como-texto) e [Um operador compara um campo com um valor](02-modelo-documental-e-consultas-no-atlas.md#um-operador-compara-um-campo-com-um-valor). O limite é um máximo, e por isso um artigo com exatamente 5 unidades aparece.
+O `"5"` chega como texto, como em Sistemas de Informação, e a consulta é a do tema anterior, com o `$lte`, menor ou igual. Rever: [Tudo chega como texto](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/03-http-rotas-e-middleware.md#tudo-chega-como-texto) e [Um operador compara um campo com um valor](02-modelo-documental-e-consultas-no-atlas.md#um-operador-compara-um-campo-com-um-valor). O limite é um máximo, e por isso uma atração com exatamente 5 pessoas na fila também aparecia.
 
-Com as camadas, cada mudança tem um sítio. Se a papelaria decidir encomendar um artigo quando o stock chega ao mínimo, e não só quando fica abaixo, muda-se uma linha no service. Se trocar o MongoDB por outra base de dados, muda-se o repository, e as rotas, os controllers e os services ficam iguais.
+Com as camadas, cada mudança tem um sítio. Se o parque decidir que a fila já é longa quando há tanta gente como lugares, e não só quando há mais, muda-se uma linha no service. Se trocar o MongoDB por outra base de dados, muda-se o repository, e as rotas, os controllers e os services ficam iguais.
 
 As camadas são também um mapa para procurar erros. Um código 200 onde devia vir 404 está no controller. Um resultado errado da regra está no service. Uma consulta que não encontra nada leva-te primeiro ao repository.
 
 ## Parte 2: Preparar o projeto do servidor
 
-Em Sistemas de Informação, preparaste a pasta de um servidor com o mínimo: `npm init -y`, a troca do `"type"`, `npm install express` e um `server.js` ao lado do `package.json`. Um projeto que vai crescer durante o ano, e que vais entregar e instalar noutro computador, precisa de mais quatro coisas. São uma pasta para o código, os scripts, a configuração fora do código e o Git. O Git é o programa que guarda o histórico do projeto e o pode enviar para o GitHub.
+Em Sistemas de Informação, preparaste a pasta de um servidor com o mínimo: `npm init -y`, a troca do `"type"`, `npm install express` e um `server.js` ao lado do `package.json`. Um projeto que vai crescer durante o ano, e que vais entregar e instalar noutro computador, precisa de mais quatro coisas. São uma pasta para o código, os scripts, a configuração fora do código e o Git. No cinema da escola já usaste algumas, e aqui vês para que serve cada uma.
 
 ### O código fica na pasta src
 
-O esqueleto da API da papelaria fica assim:
+O esqueleto da API do parque fica assim:
 
 ```text
-papelaria-api/
+parque-api/
 ├── .env                 a configuração deste computador; nunca vai para o Git
 ├── .env.example         os nomes da configuração, sem segredos; vai para o Git
 ├── .gitignore           o que o Git deve ignorar
@@ -176,7 +176,7 @@ O script `start` é o arranque "a sério": o comando que se usa quando a API é 
 O `npm start` não leva `run`, e o `npm run dev` leva. O `start` é um dos poucos scripts que o npm conhece pelo nome e deixa correr sem o `run`; todos os outros precisam dele. Antes de executar o comando, o npm escreve duas linhas a dizer que script está a correr:
 
 ```text
-> papelaria-api@1.0.0 dev
+> parque-api@1.0.0 dev
 > node --watch --env-file=.env src/server.js
 ```
 
@@ -196,7 +196,7 @@ const PORTA = process.env.PORT || 3000;
 
 O `process.env.PORT` é o valor da variável de ambiente `PORT`, se existir. A variável chama-se `PORT`, o nome habitual em inglês, e a constante do código chama-se `PORTA`, porque os nomes que escolhemos são em português. Se não existir, é `undefined`, e o `||` faz a constante ficar com 3000. O `||` já o conheces do 11.º ano: devolve o valor da esquerda, se ele existir e não estiver vazio, e o da direita, se não.
 
-Prevê: se a variável `PORT` tiver o valor 3001, o `process.env.PORT` é o número 3001? Não. É o texto `"3001"`, entre aspas, porque os valores das variáveis de ambiente são sempre texto. Para a porta não faz diferença, porque o `app.listen` aceita as duas formas. Um valor que entre numa conta converte-se com `Number(...)`, como o que chega num formulário.
+Com `PORT=3001`, o `process.env.PORT` não é o número 3001. É o texto `"3001"`, porque os valores das variáveis de ambiente são sempre texto. Para a porta não faz diferença, porque o `app.listen` aceita as duas formas. Um valor que entre numa conta converte-se com `Number(...)`, como o que chega num formulário.
 
 ### O ficheiro .env guarda a configuração deste computador
 
@@ -211,11 +211,11 @@ As linhas que começam por `#` são comentários. Os nomes escrevem-se em maiús
 
 Se o ficheiro `.env` não existir, a API não arranca: o Node escreve `node: .env: not found` e termina.
 
-O `.env` é teu e deste computador. Não vai para o Git, não se envia a ninguém e não se cola numa mensagem nem numa captura de ecrã. Quando o professor precisar de ver o teu projeto, vê-o sem o `.env`.
+O `.env` é teu e deste computador. Não se envia a ninguém, nem numa mensagem nem numa captura de ecrã, e quem vê o teu projeto, como o professor, vê-o sem ele.
 
 ### O .env.example diz que variáveis é preciso definir
 
-Se o `.env` não vai para o Git, quem recebe o projeto não sabe que variáveis tem de definir. Para isso há o **`.env.example`**, com os mesmos nomes do `.env`, valores de exemplo ou vazios, e comentários que explicam cada um. Nunca tem segredos:
+Sem o teu `.env`, quem recebe o projeto não sabe que variáveis tem de definir. Para isso há o **`.env.example`**, com os mesmos nomes do `.env`, valores de exemplo ou vazios, e comentários que explicam cada um. Nunca tem segredos:
 
 ```text
 # Porta onde a API escuta. Muda-a se a 3000 estiver ocupada.
@@ -226,7 +226,7 @@ PORT=3000
 MONGODB_URI=
 ```
 
-Quem recebe o projeto copia o `.env.example` para um ficheiro `.env` e preenche os valores. O `.env.example` vai para o Git, porque documenta a configuração sem a revelar. Quando acrescentares uma variável ao `.env`, acrescenta também o nome ao `.env.example`, para ninguém ter de adivinhar, nem tu noutro computador.
+Quem recebe o projeto copia o `.env.example` para um ficheiro `.env` e preenche os valores. Quando acrescentares uma variável ao `.env`, acrescenta também o nome ao `.env.example`, para ninguém ter de adivinhar, nem tu noutro computador.
 
 ### O .env do React não guarda segredos
 
@@ -265,7 +265,7 @@ git config user.email "o teu email da escola"
 
 Sem `--global`, a configuração fica só neste projeto e não passa para quem usar o computador a seguir. Se não o fizeres, há computadores em que o Git recusa o commit, com a mensagem `Please tell me who you are` (diz-me quem és). Noutros, faz o commit com um nome e um email tirados da conta do computador. Nos dois casos, sugere um comando com `--global`, que nos computadores da escola não deves usar.
 
-A mensagem de um commit diz o que mudou, em português e numa frase, para quem a ler daqui a um mês perceber sem abrir os ficheiros. "Esqueleto da API da papelaria, com a rota /api/estado" diz o que lá está. "Commit 1", "alterações" ou "teste" não dizem nada.
+A mensagem de um commit diz o que mudou, em português e numa frase, para quem a ler daqui a um mês perceber sem abrir os ficheiros. "Esqueleto da API do parque, com a rota /api/estado" diz o que lá está. "Commit 1", "alterações" ou "teste" não dizem nada.
 
 ### O .gitignore deixa os segredos fora do Git
 
@@ -281,13 +281,13 @@ node_modules/
 .env
 ```
 
-Com este ficheiro, o Git passa a agir como se a pasta `node_modules` e o `.env` não existissem, e o `git add .` deixa-os de fora. O `.env.example` não é ignorado, porque o nome é outro, e é isso que se quer. É no `git status` que se vê se o `.gitignore` está a funcionar. Se o `.env` ou a `node_modules` aparecerem na lista, alguma coisa está mal, e não se faz `git add` antes de perceber o quê.
+Com este ficheiro, o Git passa a agir como se a pasta `node_modules` e o `.env` não existissem, e o `git add .` deixa-os de fora. O `.env.example` não é ignorado, porque o nome é outro, e é isso que se quer: documenta a configuração sem a revelar. É no `git status` que se vê se o `.gitignore` está a funcionar. Se o `.env` ou a `node_modules` aparecerem na lista, alguma coisa está mal, e não se faz `git add` antes de perceber o quê.
 
-O `.gitignore` tem de existir antes do primeiro commit. Prevê: se o `.env` já foi num commit, acrescentá-lo depois ao `.gitignore` tira-o do Git? Não. O `.gitignore` só vale para os ficheiros que o Git ainda não guardou. As versões antigas do `.env` continuam no histórico, com o segredo, e quem tiver acesso ao repositório pode lê-las. Com uma palavra-passe verdadeira, a única correção segura é mudá-la no Atlas. E o Git continua a seguir o `.env`, por isso cada alteração, incluindo a palavra-passe nova, entra no commit seguinte, até alguém o tirar do Git, com passos próprios. A ordem é sempre esta: primeiro o `.gitignore`, depois o primeiro commit.
+O `.gitignore` tem de existir antes do primeiro commit. Se o `.env` já foi num commit, acrescentá-lo depois ao `.gitignore` não o tira do Git. O `.gitignore` só vale para os ficheiros que o Git ainda não guardou. As versões antigas do `.env` continuam no histórico, com o segredo, e quem tiver acesso ao repositório pode lê-las. Com uma palavra-passe verdadeira, a única correção segura é mudá-la no Atlas. E o Git continua a seguir o `.env`, por isso cada alteração, incluindo a palavra-passe nova, entra no commit seguinte, até alguém o tirar do Git, com passos próprios. A ordem é sempre esta: primeiro o `.gitignore`, depois o primeiro commit.
 
-## Exemplo guiado: o esqueleto da API da papelaria
+## Exemplo guiado: o esqueleto da API do parque
 
-Este exemplo prepara o projeto da API da papelaria, do desenho ao primeiro commit. Começa pelo desenho, porque é ele que diz o que o código vai ter de fazer.
+Este exemplo prepara o projeto da API do parque, do desenho ao primeiro commit. Começa pelo desenho, porque é ele que diz o que o código vai ter de fazer.
 
 ### Passo 1: o que o React vai pedir
 
@@ -295,25 +295,25 @@ Como no tema anterior, o desenho começa pelo que a aplicação precisa. A inter
 
 | O que a interface precisa | Pedido à API |
 | --- | --- |
-| Que artigos têm pouco stock? | `GET /api/artigos?stockMaximo=5` |
-| Que informação há sobre este artigo? | `GET /api/artigos/:id` |
-| Vendi três cadernos. O stock tem de baixar | `POST /api/artigos/:id/vendas` |
+| Que atrações têm pouca gente na fila? | `GET /api/atracoes?filaMaxima=5` |
+| Que informação há sobre esta atração? | `GET /api/atracoes/:id` |
+| Arrancou uma volta com 6 pessoas. A fila tem de baixar | `POST /api/atracoes/:id/voltas` |
 
 Todos os caminhos começam por `/api`. É uma convenção que separa os endereços da API dos endereços das páginas da aplicação. Estas rotas ainda não se programam neste exemplo: a tabela mostra para onde o projeto vai.
 
 ### Passo 2: o diagrama de camadas
 
-Para o primeiro pedido, o dos artigos com pouco stock, o diagrama de camadas já está feito na Parte 1. São as quatro caixas de [O servidor divide-se em quatro camadas](#o-servidor-divide-se-em-quatro-camadas). Ao lado de cada uma, escreve-se o que ela faz neste pedido, como na tabela de [Um pedido atravessa as camadas sempre pela mesma ordem](#um-pedido-atravessa-as-camadas-sempre-pela-mesma-ordem). Esse diagrama é o plano do servidor.
+Para o primeiro pedido, o das atrações com pouca gente na fila, o diagrama de camadas já está feito na Parte 1. São as quatro caixas de [O servidor divide-se em quatro camadas](#o-servidor-divide-se-em-quatro-camadas). Ao lado de cada uma, escreve-se o que ela faz neste pedido, como na tabela de [Um pedido atravessa as camadas sempre pela mesma ordem](#um-pedido-atravessa-as-camadas-sempre-pela-mesma-ordem). Esse diagrama é o plano do servidor.
 
-O terceiro pedido, o da venda, é um bom teste ao plano. Onde fica a verificação de que há stock suficiente? No service, porque é uma regra da papelaria. E a resposta que recusa a venda, quando não há? No controller, porque é ele que fala HTTP e escolhe o código de estado.
+O terceiro pedido, o da volta, é um bom teste ao plano. A verificação de que as pessoas cabem nos lugares fica no service, porque é uma regra do parque. A resposta que recusa a volta, quando não cabem, fica no controller, porque é ele que fala HTTP e escolhe o código de estado.
 
 ### Passo 3: preparar a pasta
 
 Os comandos criam a pasta do projeto e entram nela, criam o `package.json`, instalam o Express e criam a pasta `src`:
 
 ```bash
-mkdir papelaria-api
-cd papelaria-api
+mkdir parque-api
+cd parque-api
 npm init -y
 npm install express
 mkdir src
@@ -326,7 +326,7 @@ No `package.json`, muda o `"commonjs"` para `"module"` e substitui a secção `s
 O `src/server.js`:
 
 ```js check
-// src/server.js: o ponto de arranque da API da papelaria.
+// src/server.js: o ponto de arranque da API do parque.
 // Lê a configuração do ambiente, cria a aplicação Express e liga-a à porta.
 import express from "express";
 
@@ -339,7 +339,7 @@ const app = express();
 // Rota de estado: serve para confirmar que a API está ligada e a responder.
 // Responde em JSON, como todas as rotas de uma API.
 app.get("/api/estado", (req, res) => {
-  res.json({ estado: "ok", aplicacao: "API da papelaria" });
+  res.json({ estado: "ok", aplicacao: "API do parque" });
 });
 
 app.listen(PORTA, (erro) => {
@@ -351,7 +351,7 @@ app.listen(PORTA, (erro) => {
 });
 ```
 
-A única rota é uma **rota de estado**: não faz nada da papelaria, só responde que a API está viva. Muitas APIs têm uma, porque é a forma mais rápida de confirmar que o servidor está ligado e acessível, antes de procurar um erro noutro sítio.
+A única rota é uma **rota de estado**: não diz nada das atrações, só responde que a API está viva. Muitas APIs têm uma, porque é a forma mais rápida de confirmar que o servidor está ligado e acessível, antes de procurar um erro noutro sítio.
 
 O `.env.example` tem o conteúdo de [O .env.example diz que variáveis é preciso definir](#o-envexample-diz-que-variáveis-é-preciso-definir), e o `.gitignore`, o de [O .gitignore deixa os segredos fora do Git](#o-gitignore-deixa-os-segredos-fora-do-git). O `.env` cria-se como cópia do `.env.example`:
 
@@ -359,7 +359,7 @@ O `.env.example` tem o conteúdo de [O .env.example diz que variáveis é precis
 cp .env.example .env
 ```
 
-Na linha de comandos clássica do Windows, escreve-se `copy .env.example .env`. Com a `MONGODB_URI` vazia, por agora, chega, porque esta API ainda não fala com o Atlas.
+Na linha de comandos clássica do Windows, escreve-se `copy .env.example .env`. A `MONGODB_URI` fica vazia por agora, porque esta API ainda não fala com o Atlas.
 
 ```mermaid
 flowchart LR
@@ -370,9 +370,9 @@ flowchart LR
     PE --> S["a constante PORTA,<br/>no server.js"]
 ```
 
-O diagrama mostra o caminho dos dois ficheiros. O `.env.example` vai para o histórico do Git. O `.env` é uma cópia dele, com os valores deste computador, e o `.gitignore` deixa-o fora do Git. Quando arrancas com `npm run dev`, o `--env-file` lê o `.env`, e a porta chega ao `server.js` em `process.env.PORT`.
+O diagrama mostra o caminho dos dois ficheiros. Quando arrancas com `npm run dev`, o `--env-file` lê o `.env`, e a porta chega ao `server.js` em `process.env.PORT`.
 
-O esqueleto completo, com todos estes ficheiros, está nos exemplos: [papelaria-api](../exemplos/acesso-a-dados/papelaria-api/README.md).
+O esqueleto completo, com todos estes ficheiros, está nos exemplos: [parque-api](../exemplos/acesso-a-dados/parque-api/README.md).
 
 ### Passo 5: ligar e confirmar
 
@@ -383,14 +383,14 @@ npm run dev
 O terminal mostra as duas linhas do npm e, a seguir, `API a correr em http://localhost:3000`. O Node leu o `server.js` de cima para baixo, e o `app.listen`, no fim, ligou a API à porta e escreveu essa linha. No browser, `http://localhost:3000/api/estado` mostra:
 
 ```json
-{ "estado": "ok", "aplicacao": "API da papelaria" }
+{ "estado": "ok", "aplicacao": "API do parque" }
 ```
 
-No separador Rede das ferramentas de programador, o pedido tem o código 200 e o tipo `application/json`.
+No separador Rede das ferramentas de programador, com "Disable cache" marcado, o pedido tem o código 200 e o tipo `application/json`.
 
 ### Passo 6: mudar a porta sem mexer no código
 
-Com a API ligada, muda no `.env` a linha da porta para `PORT=3001` e guarda. O `--watch` dá pela mudança, escreve `Restarting 'src/server.js'` e volta a arrancar a API, que escreve `API a correr em http://localhost:3001`. O endereço antigo passa a dar "ligação recusada", e o novo responde. Não mudaste nenhuma linha do `server.js`, e é para isto que serve a configuração fora do código. No fim, volta a pôr `PORT=3000`.
+Com a API ligada, muda no `.env` a linha da porta para `PORT=3001` e guarda. O `--watch` dá pela mudança, escreve `Restarting 'src/server.js'` e volta a arrancar a API, que escreve `API a correr em http://localhost:3001`. O endereço antigo passa a dar "ligação recusada", e o novo responde. Não mudaste nenhuma linha do `server.js`, e é para isto que serve a configuração fora do código. No fim, volta a pôr `PORT=3000` e para a API com Ctrl+C, para o terminal ficar livre.
 
 ### Passo 7: guardar no Git
 
@@ -405,7 +405,7 @@ O `git init` pode escrever antes umas linhas `hint:` sobre o nome do ramo princi
 git config user.name "O teu nome"
 git config user.email "o teu email da escola"
 git add .
-git commit -m "Esqueleto da API da papelaria, com a rota /api/estado"
+git commit -m "Esqueleto da API do parque, com a rota /api/estado"
 git log --oneline
 ```
 
@@ -445,6 +445,14 @@ Falta o `run`. Escreve `npm run dev`, porque só o `start`, e poucos outros, dis
 
 O terminal mostra `API a correr em http://localhost:3000`, apesar de o `.env` dizer outra porta. O `process.env.PORT` está vazio, e a API usou a porta 3000. Ou arrancaste com `npm start`, que não lê o `.env`, ou o nome da variável no `.env` é diferente do que o código lê. `PORTA` no `.env` e `PORT` no código são duas variáveis diferentes.
 
+### A API diz que a porta está ocupada
+
+```text
+Não foi possível ligar a API: listen EADDRINUSE: address already in use :::3000
+```
+
+Outro programa já está a usar essa porta, quase sempre uma API que ficou ligada noutro terminal. Para-a lá, com Ctrl+C, ou muda a `PORT` no `.env`.
+
 ### O git status mostra o .env ou a node_modules
 
 O `.gitignore` não existe, tem outro nome, como `.gitignore.txt`, está noutra pasta, ou a regra está mal escrita. Não faças `git add` até a lista estar certa. Se o `.env` já foi num commit, chama o professor, porque tirá-lo do Git tem passos próprios, e muda no Atlas a palavra-passe que lá estava.
@@ -457,7 +465,7 @@ O `git status` não mostra nada de estranho, porque o `.env.example` vai para o 
 
 - Persistência: os dados sobreviverem ao fecho do browser, ao reinício do servidor e à troca de computador; é a base de dados que a garante.
 - Cadeia de ligação: o endereço que leva a API ao Atlas, começado por `mongodb+srv://`, com o utilizador e a palavra-passe da base de dados lá dentro.
-- Segredo: um valor que dá acesso a alguma coisa, como a cadeia de ligação; fica só no servidor e nunca vai para o browser nem para o Git.
+- Segredo: um valor que dá acesso a alguma coisa, como a cadeia de ligação; fica só no servidor.
 - Camada: uma parte do servidor com uma só tarefa, por onde o pedido passa sempre pela mesma ordem.
 - Controller: a camada que conhece o HTTP; lê o pedido, chama o service, escolhe o código de estado e responde.
 - Service: a camada das regras da aplicação, que não sabe nada de HTTP.
@@ -465,7 +473,7 @@ O `git status` não mostra nada de estranho, porque o `.env.example` vai para o 
 - Script: um nome curto para um comando, na secção `scripts` do `package.json`, que se corre com `npm run` seguido do nome, ou com `npm start`.
 - Configuração: os valores de que a API precisa e que não são código, como a porta e a cadeia de ligação.
 - Variável de ambiente: um par nome e valor que o processo recebe quando arranca, e que se lê em `process.env`.
-- `.env`: o ficheiro com as variáveis de ambiente deste computador; nunca vai para o Git.
+- `.env`: o ficheiro com as variáveis de ambiente deste computador, que fica só nele.
 - `.env.example`: o ficheiro com os nomes das variáveis, sem segredos, que documenta a configuração e vai para o Git.
 - Git: o programa que guarda o histórico de um projeto.
 - Commit: uma fotografia dos ficheiros do projeto, guardada no histórico com uma mensagem e a data.
@@ -475,7 +483,7 @@ O `git status` não mostra nada de estranho, porque o `.env.example` vai para o 
 
 ## O que vem a seguir
 
-O tema seguinte é API Express e contratos, em que escreves o contrato da API da papelaria e as primeiras rotas, e as divides nestas camadas.
+O tema seguinte é API Express e contratos, em que escreves o contrato da API do parque e as primeiras rotas, e as divides nestas camadas.
 
 ## Para saber mais
 

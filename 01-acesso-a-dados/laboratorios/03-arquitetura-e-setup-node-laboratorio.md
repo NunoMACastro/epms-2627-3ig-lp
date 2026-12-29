@@ -4,7 +4,7 @@
 
 ## O que vais construir
 
-Vais fazer o passo 1 de Fechado na escola, um jogo de aventura por escolhas: adormeceste na biblioteca e acordas às 22:40, com a escola fechada. Começas numa pasta vazia e acabas com as onze cenas no teu cluster do Atlas, uma API que as mostra em JSON e o primeiro commit, sem a palavra-passe.
+O passo 1 de Fechado na escola, um jogo de aventura por escolhas: adormeceste na biblioteca e acordas às 22:40, com a escola fechada. Acabas com as onze cenas no teu cluster do Atlas, uma API que as mostra em JSON e o primeiro commit, sem a palavra-passe.
 
 No fim, a pasta do projeto fica assim:
 
@@ -38,7 +38,7 @@ fechado-na-escola/
 - O Git: `git --version` mostra `git version` e um número. Se o comando não existir, chama o professor.
 - O Visual Studio Code, com o terminal (menu "Terminal", "New Terminal").
 - O teu cluster do Atlas, da [fase 1 do laboratório do tema 02](02-modelo-documental-e-consultas-no-atlas-laboratorio.md#fase-1-no-atlas-cada-aluno-tem-o-seu-cluster), e a palavra-passe do utilizador da base de dados. Se não a souberes, [cria uma nova](02-modelo-documental-e-consultas-no-atlas-laboratorio.md#a-palavra-passe-da-base-de-dados-ficou-no-sítio-errado). Em casa, [autoriza primeiro a tua rede](#o-seed-ou-o-servidor-ficam-parados-uns-30-segundos).
-- Internet, e o Chrome ou outro browser com ferramentas de programador (F12; no Mac, Cmd+Option+I).
+- Internet, e o Chrome ou outro browser.
 
 ## Preparar o projeto
 
@@ -74,7 +74,7 @@ fechado-na-escola/
      "type": "module",
      "dependencies": {
        "express": "^5.3.0",
-       "mongoose": "^9.11.4"
+       "mongoose": "^9.13.7"
      }
    }
    ```
@@ -187,8 +187,6 @@ Preparas o `.env` e o Git enquanto o `.env` ainda não tem a palavra-passe, e co
 ### Paragem 1
 
 O Git segue a pasta do projeto, e o `git status --short` não mostra o `.env` nem a `node_modules/`.
-
-Pensa antes de continuares: neste momento, o `.env.example` e o `.env` são iguais. O que vai ser diferente entre os dois no fim da fase 2? A resposta: o `.env` vai ter, na linha `MONGODB_URI=`, a cadeia de ligação do teu cluster, com a palavra-passe. O `.env.example` continua com a linha vazia, porque vai para o Git.
 
 ## Fase 2: O segredo fica só no servidor
 
@@ -399,9 +397,11 @@ Pões as onze cenas no teu cluster, com a ligação, o modelo e o seed, como no 
 
    O que deves ver: as duas linhas do npm, `> fechado-na-escola@1.0.0 seed` e o comando, e depois `O seed falhou: falta a MONGODB_URI no ficheiro .env`. O `--env-file` leu o `.env`, mas a linha da `MONGODB_URI` está vazia: a função de ligação recusou-se a continuar, com o `throw`, e o `catch` do seed escreveu a razão.
 
-5. Põe a cadeia de ligação no `.env`. No Atlas, no menu lateral, na secção "Database", abre "Clusters" e carrega em "Connect" (ligar) no teu cluster. Escolhe "Drivers" e copia a cadeia que começa por `mongodb+srv://` para a linha `MONGODB_URI=` do `.env`, logo a seguir ao `=` e sem espaços.
+5. Põe a cadeia de ligação no `.env`. No Atlas, no menu lateral, na secção "Database", abre "Clusters" e carrega em "Connect" (ligar) no teu cluster. Escolhe "Drivers" e copia a cadeia que começa por `mongodb+srv://` para a linha `MONGODB_URI=` do `.env`, logo a seguir ao `=` e sem espaços. Se o ecrã do Atlas tiver outros nomes, procura a opção que mostra uma cadeia começada assim.
 
-   Na cadeia, troca o marcador da palavra-passe, como `<db_password>`, com os sinais `<` e `>` incluídos, pela palavra-passe do utilizador da base de dados. Guarda o `.env`. Se o ecrã do Atlas tiver outros nomes, procura a opção que mostra a cadeia começada por `mongodb+srv://`. Se mostrar também um comando `npm install mongodb`, não o corras: o Mongoose já trata da ligação. A partir de agora, o `.env` tem um segredo: não o copies para mais lado nenhum.
+   Na cadeia, troca o marcador da palavra-passe, como `<db_password>`, com os sinais `<` e `>` incluídos, pela palavra-passe do utilizador da base de dados. Guarda o `.env`. Se mostrar também um comando `npm install mongodb`, não o corras: o Mongoose já trata da ligação.
+
+   A partir de agora, o `.env` e o `.env.example` são diferentes. O `.env` tem um segredo, e não se copia para mais lado nenhum. O `.env.example` continua com a linha vazia, porque vai para o Git.
 
 6. Corre o seed outra vez:
 
@@ -421,7 +421,7 @@ Pões as onze cenas no teu cluster, com a ligação, o modelo e o seed, como no 
 
 7. Prevê: se correres o seed uma terceira vez, quantas cenas apaga, e com quantas fica a coleção? Depois, corre-o.
 
-   O que deves ver: `Apagadas 11 cenas` e `Inseridas 11 cenas`. A coleção continua com onze cenas, e nunca com 22. É por apagar primeiro que o seed se pode correr as vezes que for preciso.
+   O que deves ver: `Apagadas 11 cenas` e `Inseridas 11 cenas`. A coleção continua com onze cenas, e nunca com 22. É por apagar primeiro que o seed se pode correr as vezes que for preciso. A coleção fica sempre igual à lista `cenas` do `seed.js`: se mudares lá o título de uma cena e voltares a corrê-lo, fica só o título novo. Serve para dados de exemplo, como estes. Numa coleção com dados verdadeiros, como a das partidas dos jogadores, um `deleteMany({})` apagava-os todos.
 
 8. No Atlas, no menu lateral, na secção "Database", abre o "Data Explorer" (explorador de dados), a base `fechado-na-escola` e a coleção `cenas`. Se não vires a base, carrega no botão de atualizar do explorador.
 
@@ -430,8 +430,6 @@ Pões as onze cenas no teu cluster, com a ligação, o modelo e o seed, como no 
 ### Paragem 2
 
 As onze cenas estão na coleção `cenas` do teu cluster, e o seed pode correr outra vez sem as repetir.
-
-Pensa antes de continuares: imagina que mudavas o título de uma cena no `seed.js` e voltavas a correr o seed. Na base, ficava o título antigo, o novo, ou os dois? A resposta: só o novo. O seed apaga todas as cenas e insere as do ficheiro, por isso a coleção fica sempre igual à lista `cenas` do `seed.js`. Serve para dados de exemplo, como estes. Numa base com dados verdadeiros, como as partidas dos jogadores, um `deleteMany({})` apagava-os todos.
 
 ## Fase 3: A API responde com dados, e não com páginas
 
@@ -525,7 +523,7 @@ Escreves o `src/server.js`, a API que vai buscar as cenas à base e responde com
 
    Primeiro a ligação, e só depois o servidor, pela ordem do arranque. O servidor fica a correr neste terminal até carregares em Ctrl+C. Por agora, deixa-o ligado.
 
-3. No browser, abre as ferramentas de programador (F12) no separador "Rede" ("Network", com o browser em inglês) e marca, no topo, "Disable cache" (desativar a cache). O separador só mostra os pedidos feitos com ele aberto. Sem a cache desativada, um pedido repetido pode aparecer com o código 304, que quer dizer que o browser já tinha a resposta guardada.
+3. No browser, abre as ferramentas de programador (F12; no Mac, Cmd+Option+I), no separador "Rede" ("Network", em inglês). No topo, marca "Disable cache" (desativar a cache). O separador só mostra os pedidos feitos com ele aberto. Sem a cache desativada, um pedido repetido pode aparecer com o código 304, que quer dizer que o browser já tinha a resposta guardada.
 
    Vais abrir cinco pedidos, cada um com `http://localhost:3000` seguido do caminho: `/api/estado`, `/api/cenas`, `/api/cenas/inicio`, `/api/cenas/sala-13` e `/api/cena/inicio`, sem o `s`. Antes de os abrires, prevê o código de estado de cada um. Depois abre-os, e confirma o código no separador "Rede".
 
@@ -551,13 +549,13 @@ Escreves o `src/server.js`, a API que vai buscar as cenas à base e responde com
 
    O servidor ligou-se a uma base que não existia, e ninguém o recusou. O Mongoose até a criou, com a coleção `cenas` vazia, porque cria a coleção de cada modelo que não encontra. A única pista é a linha do terminal que diz a que base o servidor se ligou.
 
+   Os dois códigos estão certos. A lista das cenas existe, só que não tem nenhuma, e por isso dá 200 com `[]`. O 404 é para uma coisa que não existe, como a cena `inicio`, que esta base não tem. Por isso, no `server.js`, só a rota `/api/cenas/:codigo` tem o `if` que responde 404.
+
 6. Repõe `DB_NAME=fechado-na-escola` no `.env` e guarda. O que deves ver: o servidor volta a arrancar, ligado à base `fechado-na-escola`, e `/api/cenas/inicio` volta a mostrar a primeira cena. No Data Explorer do Atlas, depois de o atualizares, vês também a base `fechado-na-escol`. Podes deixá-la: está vazia, e o jogo não a usa.
 
 ### Paragem 3
 
 A API responde com as cenas da base, e jogaste uma partida a pedir uma cena de cada vez.
-
-Pensa antes de continuares: com a base errada, a lista das cenas veio com 200 e `[]`, e não com 404. Estava certo? A resposta: estava. O pedido era válido e a lista existe, só não tinha nenhuma cena. O 404 é para uma coisa que não existe, como a cena de um código que nenhuma tem. É por isso que a rota de uma cena verifica a lista vazia e escolhe o 404, e a rota da lista não o faz.
 
 ## Fase 4: Um pedido vai do browser à base de dados e volta
 
@@ -598,17 +596,19 @@ Segues o pedido de uma cena, do browser ao Atlas e de volta, com o separador "Re
    - no passo 6, o código 200 e o `application/json`, no separador "Rede";
    - no passo 7, o JSON que o browser mostra, que é o corpo da resposta.
 
-4. Pensa: no separador "Rede", aparece algum pedido ao Atlas? A resposta: não. Há um só pedido, do browser ao servidor. Quem fala com o Atlas, nos passos 4 e 5, é o servidor, pela ligação que abriu quando arrancou. Por isso, a cadeia de ligação, com a palavra-passe, fica no `.env` do servidor e nunca viaja para o browser.
+4. Procura no separador "Rede" um pedido ao Atlas. O que deves ver: nenhum. Os pedidos vão todos do browser ao servidor: o da cena e, às vezes, o do `favicon.ico`. Quem fala com o Atlas, nos passos 4 e 5 da tabela, é o servidor, pela ligação que abriu quando arrancou. Por isso, a cadeia de ligação, com a palavra-passe, fica no `.env` do servidor e nunca viaja para o browser.
 
-5. Abre `/api/cenas/sala-13`. Em que passo é que a história muda, e quem escolhe o 404? A resposta: no passo 5, o Atlas não encontra nenhuma cena com esse código e devolve uma lista vazia. No passo 6, a função vê a lista vazia e responde 404, com a mensagem da cena que não existe. Os passos 1 a 4 são iguais aos do corredor, porque o pedido foi mesmo à base.
+5. Abre `/api/cenas/sala-13` e depois `/api/cena/inicio`, sem o `s`. Os dois dão 404, mas deixam de ser iguais ao pedido do corredor em sítios diferentes: o primeiro no passo 5 da tabela, e o segundo no passo 3. A mensagem de cada um diz de onde veio.
+
+   No `/api/cenas/sala-13`, os passos 1 a 4 são iguais aos do corredor, porque o pedido vai mesmo à base. No passo 5, o Atlas não encontra nenhuma cena com esse código e devolve uma lista vazia. No passo 6, a função vê a lista vazia e escolhe o 404, com `Não existe a cena sala-13`.
+
+   No `/api/cena/inicio`, o Express não encontra nenhuma rota para esse caminho, logo no passo 3. O pedido segue até ao middleware final, que responde 404, com `Rota não encontrada`. Os passos 4 e 5 não acontecem, e o Atlas não é consultado.
 
 6. Para o servidor: no terminal onde ele está a correr, carrega em Ctrl+C. As fases 5 e 6 não precisam dele, e o terminal fica livre para o Git. O que deves ver: o terminal pronto para outro comando.
 
 ### Paragem 4
 
-Sabes dizer, por ordem, o que acontece num pedido de uma cena, onde corre cada passo e o que confirma cada um.
-
-Pensa antes de continuares: e o pedido `/api/cena/inicio`, sem o `s`? Em que passo muda a história, e o Atlas chega a ser consultado? A resposta: muda no passo 3. O Express não encontra nenhuma rota para esse caminho, e o pedido segue até ao middleware final, que responde 404 com `{"erro":"Rota não encontrada"}`. Os passos 4 e 5 não acontecem, e o Atlas não é consultado.
+Sabes dizer, por ordem, o que acontece num pedido de uma cena, onde corre cada passo e o que confirma cada um. Sabes também porque é que os dois 404 são diferentes. O servidor está parado.
 
 ## Fase 5: Um commit guarda uma fotografia do projeto
 
@@ -630,7 +630,7 @@ Fazes o primeiro commit, agora que o `.env` tem a palavra-passe, e confirmas ant
    ?? src/
    ```
 
-   A pasta `src/` aparece numa só linha, porque o Git ainda não segue nenhum ficheiro dela. O `.env` e a `node_modules/` não aparecem. Se o `.env` aparecer, para aqui, não faças o `git add` e chama o professor.
+   A pasta `src/` aparece numa só linha, porque o Git ainda não segue nenhum ficheiro dela. O `.env` e a `node_modules/` não aparecem. Se o `.env` aparecer, para aqui, não faças o `git add` e chama o professor. Se o `.env` fosse num commit, já não bastava acrescentá-lo ao `.gitignore`: ficava no histórico, com a palavra-passe, e a única correção segura era mudá-la no Atlas.
 
 2. Prepara e guarda o primeiro commit. O `git add .` prepara todos os ficheiros da pasta, menos os que o `.gitignore` manda ignorar, e o `git commit -m` guarda a fotografia, com a mensagem entre aspas.
 
@@ -656,11 +656,9 @@ Fazes o primeiro commit, agora que o `.env` tem a palavra-passe, e confirmas ant
 
 O projeto está no Git, com um commit, e o `.env` e a `node_modules` ficaram de fora. O código do passo 1 está acabado, e falta o desenho das camadas.
 
-Pensa antes de continuares: um colega fez o `git add .` antes de criar o `.gitignore`, e o `.env`, já com a cadeia de ligação, foi no primeiro commit. Basta-lhe acrescentar agora o `.env` ao `.gitignore`? A resposta: não. O `.gitignore` só faz o Git ignorar o que ele ainda não guardou. O `.env` que foi no primeiro commit continua no histórico, e quem tiver acesso ao repositório pode lê-lo. A única correção segura é mudar no Atlas a palavra-passe desse utilizador. Por isso, primeiro o `.gitignore`, e só depois o primeiro commit.
-
 ## Fase 6: Um pedido atravessa as camadas sempre pela mesma ordem
 
-Desenhas em papel o caminho do pedido de uma cena pelas quatro camadas em que o `server.js` se vai dividir no passo 2. Cada camada é um ficheiro com uma só tarefa, e o pedido passa por elas sempre pela mesma ordem. Rever: [Um pedido atravessa as camadas sempre pela mesma ordem](../03-arquitetura-e-setup-node.md#um-pedido-atravessa-as-camadas-sempre-pela-mesma-ordem).
+Desenhas em papel o caminho do pedido de uma cena pelas quatro camadas em que o `server.js` se vai dividir no passo 2 do jogo, o laboratório do tema 04. Cada camada é um ficheiro com uma só tarefa, e o pedido passa por elas sempre pela mesma ordem. Rever: [Um pedido atravessa as camadas sempre pela mesma ordem](../03-arquitetura-e-setup-node.md#um-pedido-atravessa-as-camadas-sempre-pela-mesma-ordem).
 
 1. Desenha uma caixa para cada uma destas partes, de cima para baixo: o browser, as rotas, o controller, o service, o repository e o Atlas. Liga-as com setas, pela ordem em que o pedido `GET /api/cenas/corredor` passa por elas.
 
@@ -692,7 +690,7 @@ Desenhas em papel o caminho do pedido de uma cena pelas quatro camadas em que o 
 
    Na ida, o pedido desce do browser às rotas, ao controller, ao service, ao repository e ao Atlas. Na volta, a cena sobe até ao controller, que responde com ela em JSON. Quando o código não existe, o repository devolve `null`, e é o controller que decide o 404.
 
-   | Camada | O que faz no pedido `GET /api/cenas/corredor` |
+   | Parte | O que faz no pedido `GET /api/cenas/corredor` |
    | --- | --- |
    | Rotas | Escolhem a função do controller que trata `/api/cenas/:codigo` |
    | Controller | Lê o `codigo` do pedido, pede a cena ao service e escolhe a resposta: 200 com a cena, ou 404 com o erro |
@@ -700,13 +698,13 @@ Desenhas em papel o caminho do pedido de uma cena pelas quatro camadas em que o 
    | Repository | Procura no Atlas, com o Mongoose, a cena com o código `corredor`, e devolve-a, ou devolve `null` |
    | Atlas | Guarda as cenas e devolve o documento do corredor |
 
-4. Compara com a fase 4. Os sete passos do pedido são os mesmos, e o que muda é onde fica cada bocado de código. Hoje, está tudo na função da rota, no `server.js`.
+4. Compara com a fase 4: ao lado de cada parte do desenho, escreve o número do passo da tabela que lá acontece. Os sete passos são os mesmos, e o que muda é onde fica cada bocado de código.
+
+   Hoje, está tudo na função da rota, que recebe do Mongoose uma lista, vazia se a cena não existir. Com as camadas, é o repository que recebe essa lista, e devolve a cena, ou `null`. Das quatro, só ele sabe que as cenas estão no MongoDB: o controller e o service não sabem de onde a cena veio.
 
 ### Paragem 6
 
 Tens em papel o desenho das camadas do pedido de uma cena, e sabes dizer o que cada camada faz. É o fim do passo 1.
-
-Pensa antes de continuares: qual é a única camada que sabe que as cenas estão no MongoDB? A resposta: o repository. O controller e o service pedem uma cena e recebem uma cena, ou `null`, sem saberem de onde ela veio. Se um dia as cenas passarem para outra base de dados, só o repository muda.
 
 ## Se alguma coisa falhar
 
