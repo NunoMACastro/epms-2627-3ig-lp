@@ -1,0 +1,17 @@
+{
+  "name": "parque-api",
+  "version": "1.0.0",
+  "description": "API do parque com o contrato, as rotas, o controller e o service das atrações, ainda com dados temporários.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

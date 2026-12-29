@@ -63,7 +63,7 @@ fechado-na-escola/
 
    O que deves ver: `Ligada à base de dados fechado-na-escola` e `Fechado na escola em http://localhost:3000`. Com o `--watch`, o jogo reinicia sozinho sempre que guardas um ficheiro que ele já usa, e é neste terminal, o primeiro, que aparecem os erros.
 
-3. Abre um segundo terminal, para os comandos, no menu "Terminal", com "New Terminal". Abre também na pasta do jogo, e passas de um terminal para o outro na lista à direita do painel do terminal.
+3. Abre um segundo terminal, para os comandos, também na pasta do jogo.
 
 4. No browser, abre as ferramentas de programador no separador "Rede" ("Network", com o browser em inglês) e confirma que "Disable cache" (desativar a cache) está marcado, como no passo 1. É neste separador que vês o código de estado de cada resposta. Sem a cache desativada, um pedido que já fizeste pode voltar com o código 304, e não com o 200 que as tabelas dizem.
 
@@ -178,9 +178,11 @@ Escreves o contrato da API do jogo antes de qualquer código novo: os três pedi
 
    O número da escolha começa no 1 porque é esse o número que o jogador vê. Passar do número à posição na lista, que no JavaScript começa no 0, é trabalho do servidor, e escreve-lo na fase 2.
 
-5. Pensa: o jogador está no corredor e escolhe "Subir as escadas", a terceira escolha. Há duas maneiras de passar à cena seguinte. Na do passo 1, quem joga lê o destino da escolha, `escadas`, e pede `/api/cenas/escadas`. Na do contrato, pede `/api/cenas/corredor/escolhas/3`, e é o servidor que vê para onde leva a escolha 3. Porque é que o contrato escolheu a segunda?
+   O contrato não diz em que ficheiro está cada rota, nem como o servidor procura uma cena. Diz só o que a API promete a quem a usa. Por isso, nas fases 4 a 7 o código muda de ficheiro, e o contrato fica como está.
 
-   A resposta: assim, é o servidor, e não quem joga, que diz para onde leva cada escolha. A regra do jogo fica num só sítio, junto das cenas, e quem mostra as cenas só precisa de saber onde o jogador está e em que número clicou. O servidor confirma que a escolha existe naquela cena e recusa um número que não serve. E, se um dia uma escolha depender de uma regra, como só se entrar na sala 12 com a chave, é no servidor que essa regra entra.
+5. Repara numa escolha deste contrato. O jogador está no corredor e escolhe "Subir as escadas", a terceira escolha. No passo 1, quem joga lia o destino da escolha, `escadas`, e pedia `/api/cenas/escadas`. Com este contrato, passa a pedir `/api/cenas/corredor/escolhas/3`, e é o servidor que vê para onde leva a escolha 3.
+
+   Assim, a regra do jogo, que diz para onde leva cada escolha, fica num só sítio, junto das cenas. Quem mostra as cenas só precisa de saber onde o jogador está e em que número clicou. O servidor confirma que a escolha existe naquela cena e recusa um número que não serve. E, se um dia uma escolha depender de uma regra, como só se entrar na sala 12 com a chave, é no servidor que essa regra entra.
 
 6. Antes de abrires, prevê o que responde agora `http://localhost:3000/api/cenas/corredor/escolhas/3`, que o contrato promete e o código ainda não tem. Depois abre-o no browser.
 
@@ -189,8 +191,6 @@ Escreves o contrato da API do jogo antes de qualquer código novo: os três pedi
 ### Paragem 1
 
 O `contrato-da-api.md` está na raiz do projeto, com as regras de todos os pedidos, a forma da cena e as respostas de cada pedido.
-
-Pensa antes de continuares: o contrato não diz em que ficheiro está cada rota, nem como o servidor procura uma cena. Porquê? A resposta: o contrato diz o que a API promete a quem a usa. Como ela o cumpre por dentro, decide-o quem a escreve, e pode mudar sem o contrato mudar. É o que acontece nas fases 4 a 7: o código muda de ficheiro, e nenhuma resposta muda.
 
 ## Fase 2: O que chega no pedido verifica-se à entrada
 
@@ -228,7 +228,7 @@ Acrescentas a rota da escolha ao `server.js`, com tudo no mesmo ficheiro, como n
    });
    ```
 
-   A rota segue a tabela de respostas do contrato: primeiro o 400, depois os dois 404, cada um com o seu `return`, e no fim a cena do destino. O `Number.isInteger` recusa o `NaN` de `"abc"` e o 1.5 de `"1.5"`, e uma posição que a lista não tem, como a 5 numa lista de três, dá `undefined`.
+   A rota segue a tabela de respostas do contrato: primeiro o 400, depois os dois 404, cada um com o seu `return`, e no fim a cena do destino. A ordem conta: `/api/cenas/cave/escolhas/abc`, com a cena e o número errados, dá 400, e o servidor nem chega a perguntar à base pela cave. Um número que não serve é um pedido mal feito, seja qual for a cena. O `Number.isInteger` recusa o `NaN` de `"abc"` e o 1.5 de `"1.5"`, e uma posição que a lista não tem, como a 5 numa lista de três, dá `undefined`.
 
 2. Guarda o ficheiro. O que deves ver: no primeiro terminal, o jogo reinicia e volta a escrever `Ligada à base de dados fechado-na-escola` e `Fechado na escola em http://localhost:3000`. Se aparecer um erro, vê [O jogo reinicia e para](#o-jogo-reinicia-e-para-com-failed-running-srcserverjs).
 
@@ -239,8 +239,6 @@ Acrescentas a rota da escolha ao `server.js`, com tudo no mesmo ficheiro, como n
 ### Paragem 2
 
 A escolha funciona na primeira versão, com tudo no `server.js`, que cresceu quase 30 linhas.
-
-Pensa antes de continuares: a rota verifica o número antes de procurar a cena. O que responde `/api/cenas/cave/escolhas/abc`, em que nem a cena existe nem o número serve? A resposta: 400, com a mensagem do número, e a rota nem chega a perguntar à base de dados pela cena `cave`. Um número que não serve é um pedido mal feito, seja qual for a cena. Com as verificações pela ordem contrária, a resposta era 404, com `Não existe a cena cave`.
 
 ## Fase 3: A primeira versão verificada fica de referência
 
@@ -265,27 +263,26 @@ Verificas a primeira versão contra o contrato, pedido a pedido, e a tabela dest
    | `/api/cenas/fim-alarme/escolhas/1` | 404 | `{"erro":"A cena fim-alarme não tem a escolha 1"}` |
    | `/api/cena` | 404 | `{"erro":"Rota não encontrada"}` |
 
-2. Repara em duas linhas: `/api/cenas/corredor/escolhas/abc` dá 400, e `/api/cenas/corredor/escolhas/4` dá 404. Porque é que não dão as duas 400, se nenhuma das duas escolhas existe?
+2. Repara em duas linhas: `/api/cenas/corredor/escolhas/abc` dá 400, e `/api/cenas/corredor/escolhas/4` dá 404, e nenhuma das duas escolhas existe. O `abc` nem sequer é um número, e por isso o pedido está mal feito: 400. O 0 é um número, mas as escolhas contam-se a partir do 1: não serve em nenhuma cena, e também dá 400. O 4 é um número de escolha válido, e o pedido está bem feito, mas o corredor só tem três escolhas: 404. A cena `fim-alarme` dá 404 pela mesma razão, porque uma cena final tem a lista das escolhas vazia.
 
-   A resposta: `abc` nem sequer é um número, e por isso o pedido está mal feito: 400. O 4 é um número de escolha válido, e o pedido está bem feito, mas o corredor só tem três escolhas, e o que se pediu não existe: 404. A cena `fim-alarme` dá 404 pela mesma razão, porque uma cena final tem a lista das escolhas vazia.
+3. Olha para a rota da escolha com a verificação feita. Mistura três tipos de trabalho. O HTTP é ler o pedido e escolher a resposta. As regras do jogo valem com ou sem HTTP. E os dados são as consultas à base. Cada parte da rota é de um tipo:
+
+   | Parte da rota da escolha | Tipo | Porquê |
+   | --- | --- | --- |
+   | Ler o `codigo` e o `numero` do `req.params` | HTTP | vêm no endereço do pedido |
+   | Converter e verificar o número, e responder 400 | HTTP | é o pedido que está mal feito |
+   | `Cena.find({ codigo: codigo })` | dados | usa o modelo e a linguagem do MongoDB |
+   | Responder 404 quando não há cena ou escolha | HTTP | é escolher o código da resposta |
+   | A escolha N está na posição N - 1, e uma cena final não tem escolhas | regra do jogo | é assim que o jogo funciona, com ou sem HTTP |
+   | `Cena.find({ codigo: escolha.destino })` | dados | a mesma consulta, outra vez |
+   | `res.json(...)` | HTTP | é a resposta |
+   | `app.get("/api/cenas/:codigo/escolhas/:numero", ...)` | HTTP | diz que pedido vai para que função |
+
+   Os três tipos alternam na mesma função. A consulta pelo código está escrita três vezes no ficheiro: uma na rota de uma cena e duas na rota da escolha. As fases 4 a 7 separam-nos, de baixo para cima: primeiro os dados, depois a regra e, por fim, o HTTP. O HTTP fica em dois ficheiros, o controller e o das rotas. Rever: [O ficheiro único mistura HTTP, regras e dados](../04-api-express-e-contratos.md#o-ficheiro-único-mistura-http-regras-e-dados).
 
 ### Paragem 3
 
 A primeira versão responde ao que o contrato diz em todas as linhas da tabela.
-
-Pensa antes de continuares: a rota da escolha mistura três tipos de trabalho. O HTTP é ler o pedido e escolher a resposta; as regras do jogo valem com ou sem HTTP; e os dados são as consultas à base. A que tipo pertence cada parte da rota? A resposta:
-
-| Parte da rota da escolha | Tipo | Porquê |
-| --- | --- | --- |
-| Ler o `codigo` e o `numero` do `req.params` | HTTP | vêm no endereço do pedido |
-| Converter e verificar o número, e responder 400 | HTTP | é o pedido que está mal feito |
-| `Cena.find({ codigo: codigo })` | dados | usa o modelo e a linguagem do MongoDB |
-| Responder 404 quando não há cena ou escolha | HTTP | é escolher o código da resposta |
-| A escolha N está na posição N - 1, e uma cena final não tem escolhas | regra do jogo | é assim que o jogo funciona, com ou sem HTTP |
-| `Cena.find({ codigo: escolha.destino })` | dados | a mesma consulta, outra vez |
-| `res.json(...)` | HTTP | é a resposta |
-
-Os três tipos alternam na mesma função. A consulta pelo código está escrita três vezes no ficheiro: uma na rota de uma cena e duas na rota da escolha. As fases 4 a 7 separam-nos, cada tipo no seu ficheiro, de baixo para cima: primeiro os dados, depois a regra, depois o HTTP e, por fim, as rotas. Rever: [O ficheiro único mistura HTTP, regras e dados](../04-api-express-e-contratos.md#o-ficheiro-único-mistura-http-regras-e-dados).
 
 ## Fase 4: As camadas ligam-se com `export` e `import`
 
@@ -421,7 +418,7 @@ Crias o repository, a camada de baixo, com a consulta pelo código que está tr�
    });
    ```
 
-   Mudaram os comentários e o terceiro `import`, que pede ao repository as duas funções em vez do modelo `Cena`. Nas três rotas das cenas, cada `Cena.find` deu lugar a uma chamada ao repository, e o `encontradas.length === 0`, ao `cena === null`.
+   Mudaram os comentários e o terceiro `import`, que pede ao repository as duas funções em vez do modelo `Cena`. Nas três rotas das cenas, cada `Cena.find` deu lugar a uma chamada ao repository, e o `encontradas.length === 0`, ao `cena === null`. O repository já devolve a cena, e não uma lista, e por isso saíram também o `encontradas[0]` e o `destinos[0]`. O modelo `Cena` só é importado agora pelo repository, que é a camada que fala com a base, e pelo seed. O seed não faz parte da aplicação: corre à parte, para pôr as cenas na base.
 
 3. Guarda o `server.js`. O que deves ver: o jogo reinicia, como na fase 2. É a primeira vez que o `server.js` carrega o repository, e por isso um erro de `import` apareceria agora. Abre `/api/cenas/inicio`, `/api/cenas/corredor/escolhas/3` e `/api/cenas/cave`, que dão o mesmo que na tabela da fase 3.
 
@@ -434,8 +431,6 @@ Crias o repository, a camada de baixo, com a consulta pelo código que está tr�
 ### Paragem 4
 
 O `server.js` já não faz nenhuma consulta à base de dados: pede as cenas ao repository, e as respostas não mudaram.
-
-Pensa antes de continuares: que ficheiros do projeto importam agora o modelo `Cena`? A resposta: o repository e o seed. O repository é a camada da aplicação que fala com a base de dados. O seed não faz parte da aplicação: corre à parte, com o `npm run seed`, para pôr as cenas na base.
 
 ## Fase 5: O service fica com as regras, sem `req` nem `res`
 
@@ -582,6 +577,8 @@ Crias o service, com a regra da escolha que está no meio da rota, e o `server.j
 
    O terceiro `import` pede agora as três funções ao service, e o `server.js` deixa de conhecer o repository. Na rota da escolha, as linhas da posição e do destino deram lugar à `cenaSeguinte`, com o 404 quando ela devolve `null`. O que sobra nas três rotas é só HTTP: ler o pedido, verificar o número, chamar o service e escolher a resposta.
 
+   O service também não sabe que base de dados está por baixo: pede uma cena pelo código e recebe uma cena ou `null`. Se as cenas passassem para uma base MariaDB, como as de Sistemas de Informação, mudavam o repository, a ligação, o modelo e o seed, e o service ficava igual. No contrato, mudavam só o `_id` e o `__v`, que vêm do MongoDB e do Mongoose.
+
 3. Guarda e confirma no primeiro terminal que o jogo reiniciou. Abre `/api/cenas/corredor/escolhas/3`, `/api/cenas/corredor/escolhas/4` e `/api/cenas/fim-alarme/escolhas/1`, e compara cada resposta com a sua linha da tabela da fase 3.
 
 4. Provoca outro erro de propósito: no `cenas.service.js`, no `import`, muda `procurarPorCodigo` para `procurarCena` e guarda.
@@ -591,8 +588,6 @@ Crias o service, com a regra da escolha que está no meio da rota, e o `server.j
 ### Paragem 5
 
 A regra da escolha está num só sítio, o service, e as respostas continuam as da fase 3.
-
-Pensa antes de continuares: se as cenas passassem para uma base de dados MariaDB, como as de Sistemas de Informação, que ficheiros do projeto mudavam? A resposta: os que usam o Mongoose, isto é, o repository, a ligação, o modelo e o seed. O service não mudava, porque não sabe que base de dados está por baixo: pede uma cena pelo código e recebe uma cena ou `null`. É para isso que o repository existe.
 
 ## Fase 6: O controller verifica o pedido e escolhe a resposta
 
@@ -704,15 +699,13 @@ Mudas as funções das rotas para o controller, onde ganham nome, porque depois 
    });
    ```
 
-   As três rotas das cenas, que tinham quase 40 linhas, ficaram em três: o método, o caminho e o nome da função que responde. Lidas de cima para baixo, são o índice da API das cenas.
+   As três rotas das cenas, que tinham quase 40 linhas, ficaram em três: o método, o caminho e o nome da função que responde. Lidas de cima para baixo, são o índice da API das cenas. O nome da função escreve-se sem parênteses. Com `listar()`, a função corria logo no arranque, sem nenhum pedido, e o jogo nem arrancava, com `TypeError: argument handler must be a function` (o argumento que trata o pedido tem de ser uma função).
 
 3. Guarda, confirma que o jogo reiniciou e abre `/api/cenas`, `/api/cenas/inicio` e `/api/cenas/corredor/escolhas/abc`. O que deves ver: as respostas que a tabela da fase 3 dá a estes três pedidos.
 
 ### Paragem 6
 
 O HTTP das cenas está num só ficheiro, o controller, e o `server.js` diz só que função responde a cada pedido.
-
-Pensa antes de continuares: no `server.js` escreve-se `listar`, e não `listar()`. O que acontecia com os parênteses? A resposta: a função era chamada logo no arranque, sem nenhum pedido, e o Express recebia o resultado dela, e não a função. O jogo nem arrancava, e o terminal mostrava `TypeError: argument handler must be a function` (o argumento que trata o pedido tem de ser uma função).
 
 ## Fase 7: As rotas ficam num router, que o `server.js` monta
 
@@ -805,7 +798,7 @@ Juntas as três rotas das cenas num router, num ficheiro próprio, e o `server.j
        RE -->|importa| M["models/cena.model.js"]
    ```
 
-   O `server.js` importa as rotas, que importam o controller, que importa o service, que importa o repository. Das camadas, só o repository importa o modelo. Abre `/api/estado`, `/api/cenas/inicio` e `/api/cenas/corredor/escolhas/3`: as respostas não mudaram, e agora passam pelas camadas todas.
+   O `server.js` importa as rotas, que importam o controller, que importa o service, que importa o repository. Das camadas, só o repository importa o modelo. Abre `/api/estado`, `/api/cenas/inicio` e `/api/cenas/corredor/escolhas/3`: as respostas não mudaram, e agora passam pelas camadas todas. O terminal continua a escrever o caminho inteiro, como `GET /api/cenas/inicio`, embora no router o caminho seja só `"/:codigo"`. Quem escreve a linha é o middleware de registo, que está no `server.js`, antes do router.
 
 4. Provoca o último erro de propósito: no `server.js`, muda `import cenasRotas from` para `import { cenasRotas } from` e guarda. Antes de olhares para o terminal, prevê: o ficheiro do router existe, e então a mensagem vai ser parecida com qual das duas que já viste?
 
@@ -814,8 +807,6 @@ Juntas as três rotas das cenas num router, num ficheiro próprio, e o `server.j
 ### Paragem 7
 
 A API responde pelas camadas, e cada ficheiro tem um só trabalho.
-
-Pensa antes de continuares: dentro do router, o caminho de uma cena é `"/:codigo"`. Porque é que o terminal escreve `GET /api/cenas/inicio`, com o caminho todo, e não `GET /inicio`? A resposta: quem escreve a linha é o middleware de registo, que está no `server.js`, antes do `app.use` do router. Vê o pedido antes de ele chegar ao router, ainda com o caminho completo. Só dentro do router é que o `/api/cenas` deixa de contar.
 
 ## Fase 8: O middleware final fica depois de todas as rotas
 
@@ -831,17 +822,19 @@ Mudas de propósito o `app.use` do router para depois do middleware final, para 
 
 3. Põe o `app.use` do router outra vez antes do middleware final, guarda e confirma que `/api/cenas/inicio` volta a mostrar a primeira cena.
 
+4. Faz o mesmo com o middleware de registo, o `app.use` que escreve cada pedido no terminal: passa-o para depois do middleware final, guarda e abre outra vez `/api/cenas/inicio`.
+
+   O que deves ver: a cena aparece no browser, mas o terminal não escreve nenhum pedido. O router respondeu, e quem responde não passa o pedido à frente. Põe o middleware de registo onde estava, antes das rotas, guarda e abre a cena mais uma vez. O terminal volta a escrever o pedido.
+
 ### Paragem 8
 
-O `server.js` voltou a ficar como no fim da fase 7, com o router antes do middleware final.
-
-Pensa antes de continuares: e se fosse o middleware de registo a ficar depois do middleware final? A resposta: o terminal deixava de escrever os pedidos, todos eles. Cada pedido acaba respondido pela rota de estado, pelo router ou pelo middleware final, e quem responde não passa o pedido à frente. Nenhum pedido chegava ao registo.
+O `server.js` voltou a ficar como no fim da fase 7, com o middleware de registo antes das rotas e o router antes do middleware final.
 
 ## Fase 9: Cada linha do contrato verifica-se com um pedido
 
-Verificas a API em camadas contra o contrato, com os doze pedidos da fase 3 e mais quatro, e no fim jogas uma partida só com pedidos. Três dos novos são casos de fronteira, pedidos no limite do que o contrato aceita, que apanham erros que o pedido normal esconde. Rever: [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
+Verificas a API em camadas contra o contrato, com os doze pedidos da fase 3 e mais quatro, e no fim jogas uma partida só com pedidos. Três dos novos são casos de fronteira, no limite do que o contrato aceita. Rever: [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
 
-1. Faz os dezasseis pedidos da tabela, com o separador "Rede" aberto. Os doze da fase 3 já os previste, e basta compará-los. Os quatro novos são os casos de fronteira `/api/cenas/corredor/escolhas/1`, o menor número aceite, `/api/cenas/corredor/escolhas/1.5` e `/api/cenas/corredor/escolhas`, sem o número, e `/api/cenas/cave/escolhas/abc`, com a cena e o número errados. Antes de cada um, prevê o código com o contrato e o código à frente, como na fase 3.
+1. Faz os dezasseis pedidos da tabela, com o separador "Rede" aberto. Os doze da fase 3 já os previste, e basta compará-los. Os três casos de fronteira são `/api/cenas/corredor/escolhas/1`, o menor número aceite, `/api/cenas/corredor/escolhas/1.5` e `/api/cenas/corredor/escolhas`, sem o número. O quarto pedido novo é `/api/cenas/cave/escolhas/abc`, com a cena e o número errados. Antes de cada um, prevê a resposta com o contrato à frente.
 
    O que deves ver:
 
@@ -866,9 +859,11 @@ Verificas a API em camadas contra o contrato, com os doze pedidos da fase 3 e ma
 
    Os doze pedidos que vêm da fase 3 dão as mesmas respostas que lá deram. As camadas mudaram a organização do código, e não o que a API responde.
 
+   A tabela verifica pelo menos um exemplo de cada linha do contrato. O contrato promete o mesmo para os outros pedidos desse caso, mas só ficam verificados os que fizeres. O `/api/cenas/sala-12/escolhas/3`, por exemplo, não está na tabela. Pelo contrato, tem de responder 404, com `{"erro":"A cena sala-12 não tem a escolha 3"}`, porque a sala 12 só tem duas escolhas.
+
 2. Se alguma linha não conferir, o erro está no código ou no contrato: descobre qual, corrige-o e volta a fazer o pedido dessa linha. Um 400 que mudou procura-se primeiro no controller, uma escolha que leva à cena errada, no service, e uma cena que não aparece, no repository.
 
-3. Agora joga, só com o número das escolhas, como quem as vê numa página. Começa em `/api/cenas/inicio`, lê o texto e as escolhas, e faz a que quiseres com `/api/cenas/inicio/escolhas/1` ou `/api/cenas/inicio/escolhas/2`. Em cada cena seguinte, faz o mesmo, com o código dela no lugar de `inicio`, até chegares a uma cena com `"final": true`. Consegues sair da escola sem seres apanhado?
+3. Agora joga, só com o número das escolhas, como quem as vê numa página. Começa em `/api/cenas/inicio`, lê o texto e as escolhas, e faz a que quiseres com `/api/cenas/inicio/escolhas/1` ou `/api/cenas/inicio/escolhas/2`. Em cada cena seguinte, faz o mesmo, com o código dela no lugar de `inicio`, até chegares a uma cena com `"final":true`. Consegues sair da escola sem seres apanhado?
 
    A resposta: há uma saída, a cena `fim-telhado`, "Cá fora!". As outras três cenas finais acabam com o alarme, com a ronda das 23h ou fechado no ginásio.
 
@@ -876,15 +871,13 @@ Verificas a API em camadas contra o contrato, com os doze pedidos da fase 3 e ma
 
 A tua API dá as dezasseis respostas da tabela, com códigos 200, 400 e 404, e jogaste uma partida só com pedidos.
 
-Pensa antes de continuares: a tabela não tem o pedido `/api/cenas/sala-12/escolhas/3`. Sem o fazeres, o que diz o contrato que ele responde? A resposta: 404, com um erro, porque a sala 12 existe e tem só duas escolhas. O teu código escreve `{"erro":"A cena sala-12 não tem a escolha 3"}`. A tabela verifica um exemplo de cada linha do contrato, e a linha diz o que responde qualquer outro pedido do mesmo caso.
-
 ## Fase 10: Guardar no Git
 
 Guardas o passo 2 num commit, com o contrato e as camadas, como guardaste o passo 1. Rever: [Um commit guarda uma fotografia do projeto](../03-arquitetura-e-setup-node.md#um-commit-guarda-uma-fotografia-do-projeto).
 
 1. No segundo terminal, corre `git status`, para veres o que mudou desde o commit do passo 1. O que deves ver: o `src/server.js` em "Changes not staged for commit" (alterações por preparar), como `modified`. Em "Untracked files" (ficheiros que o Git ainda não segue), estão o `contrato-da-api.md` e as pastas novas `src/controllers/`, `src/repositories/`, `src/rotas/` e `src/services/`. O `.env` não aparece, porque o `.gitignore` o deixa de fora.
 
-2. Faz o commit e vê o histórico:
+2. A tabela da fase 9 está verificada, e o passo 2 fica guardado a cumprir o contrato. Faz o commit e vê o histórico:
 
    ```bash
    git add .
@@ -892,15 +885,13 @@ Guardas o passo 2 num commit, com o contrato e as camadas, como guardaste o pass
    git log --oneline
    ```
 
-   O que deves ver: o `git log` mostra o commit deste passo no topo da lista, com o do passo 1 por baixo. Se o Git escrever `Please tell me who you are`, ou `Your name and email address were configured automatically`, vê [este problema](#please-tell-me-who-you-are-ou-your-name-and-email-address-were-configured-automatically).
+   O que deves ver: o `git log` mostra o commit deste passo no topo da lista, e o do passo 1 mais abaixo. Se o Git escrever `Please tell me who you are`, ou `Your name and email address were configured automatically`, vê [este problema](#please-tell-me-who-you-are-ou-your-name-and-email-address-were-configured-automatically).
 
 3. Para o jogo, porque o passo 3 liga outro servidor e precisa da porta livre: no primeiro terminal, carrega em Ctrl+C. O que deves ver: o terminal volta a aceitar comandos, e `http://localhost:3000/api/estado` deixa de responder.
 
 ### Paragem 10
 
-O passo 2 está guardado no Git, o jogo está parado, e o teu projeto está igual à pasta [fechado-na-escola-passo-02](../../exemplos/acesso-a-dados/fechado-na-escola-passo-02/README.md), o ponto de partida do passo 3. Esse passo faz-se nas aulas de Sistemas de Informação, com este mesmo projeto. O contrato e o código das camadas são o que este passo entrega: o professor vê-os na sala, no teu projeto e no commit.
-
-Pensa antes de continuares: porque é que o commit vem depois da verificação da fase 9, e não logo no fim da fase 7? A resposta: um commit guarda o projeto como ele está. Com a verificação antes, o que fica guardado como passo 2 é uma API que cumpre o contrato. Sem ela, um erro que só a tabela apanha ficava no histórico como se fosse o passo 2 acabado.
+O passo 2 está guardado no Git, o jogo está parado, e o código do teu projeto está igual ao da pasta [fechado-na-escola-passo-02](../../exemplos/acesso-a-dados/fechado-na-escola-passo-02/README.md), o ponto de partida do passo 3. Esse passo faz-se nas aulas de Sistemas de Informação, com este mesmo projeto. O contrato e o código das camadas são o que este passo entrega: o professor vê-os na sala, no teu projeto e no commit.
 
 ## Se alguma coisa falhar
 

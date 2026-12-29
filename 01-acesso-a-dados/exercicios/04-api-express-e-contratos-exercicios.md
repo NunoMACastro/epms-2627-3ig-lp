@@ -2,32 +2,31 @@
 
 # Ficha de exercícios: API Express e contratos
 
-Lês e escreves o contrato da API do torneio de futsal e as camadas que o cumprem, com decisões que a papelaria do guia não tomou. Os exercícios 1 a 4 são obrigatórios, por esta ordem. As respostas dos exercícios 1 e 2 vão para um ficheiro de texto, o `respostas-04.md`, com o número do exercício antes de cada uma. Guarda-o na tua pasta de trabalho de Linguagens de Programação, ao lado da `torneio-api`, e não dentro dela. Os exercícios 3 e 4 fazem-se no projeto `torneio-api`, que preparas antes do exercício 3. Entrega o `respostas-04.md` e o projeto, sem a pasta `node_modules` nem o `.env`. Para rever: o [guia do tema](../04-api-express-e-contratos.md) e o [laboratório](../laboratorios/04-api-express-e-contratos-laboratorio.md).
+Acabas o contrato da API do torneio de futsal da escola e escreves as camadas que o cumprem, um pedido de cada vez. São doze exercícios obrigatórios, para fazer por ordem, e dois desafios. Trabalhas numa cópia da pasta [torneio-api-ficha-04](../../exemplos/acesso-a-dados/torneio-api-ficha-04/README.md), dos exemplos, e as respostas escritas ficam num `respostas-04.md`, dentro dela. Para rever: o [guia do tema](../04-api-express-e-contratos.md) e o [laboratório](../laboratorios/04-api-express-e-contratos-laboratorio.md).
 
 ## O cenário
 
-Na ficha do tema anterior desenhaste a `torneio-api`, a API do torneio de futsal da escola. Neste tema, as equipas e os jogos ficam em memória, como os artigos do guia:
+Na ficha do tema anterior preparaste o projeto da `torneio-api`, a API do torneio de futsal da escola. Esta ficha parte de uma versão já preparada, com as equipas e os jogos em memória, no `src/dados/torneio.dados.js`:
 
-```js
-// src/dados/torneio.dados.js: as equipas e os jogos do torneio, em memória.
-// São dados temporários, fictícios. Nos jogos, casa e fora são ids de equipas.
+| Equipa | `id` | `cor` |
+| --- | ---: | --- |
+| 12.º IG | 1 | azul |
+| 11.º IG | 2 | vermelho |
+| 10.º DS | 3 | verde |
+| 11.º PI | 4 | amarelo |
 
-export const equipas = [
-  { id: 1, nome: "12.º IG", cor: "azul" },
-  { id: 2, nome: "11.º IG", cor: "vermelho" },
-  { id: 3, nome: "10.º DS", cor: "verde" },
-  { id: 4, nome: "11.º PI", cor: "amarelo" },
-];
+| Jogo | `jornada` | `casa` | `fora` | `golosCasa` | `golosFora` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 1 | 2 | 3 | 1 |
+| 2 | 1 | 3 | 4 | 2 | 2 |
+| 3 | 2 | 1 | 3 | 0 | 1 |
+| 4 | 2 | 2 | 4 | 4 | 0 |
 
-export const jogos = [
-  { id: 1, jornada: 1, casa: 1, fora: 2, golosCasa: 3, golosFora: 1 },
-  { id: 2, jornada: 1, casa: 3, fora: 4, golosCasa: 2, golosFora: 2 },
-  { id: 3, jornada: 2, casa: 1, fora: 3, golosCasa: 0, golosFora: 1 },
-  { id: 4, jornada: 2, casa: 2, fora: 4, golosCasa: 4, golosFora: 0 },
-];
-```
+No jogo 1, a equipa 1 jogou em casa contra a equipa 2 e ganhou por 3 a 1.
 
-## Sem correr código
+A pasta traz o `contrato-da-api.md`, por acabar, e um programa que faz os pedidos por ti: com a API ligada, `node pedidos.js 5` faz os do exercício 5 e mostra cada resposta. Também podes fazer cada pedido no browser, a partir de `http://localhost:3004`.
+
+## O contrato
 
 ### Exercício 1: ler um contrato
 
@@ -38,155 +37,199 @@ Esta é uma parte do contrato da `torneio-api`.
 | Parâmetro | Onde | Tipo | Obrigatório | Valores válidos |
 | --- | --- | --- | --- | --- |
 | `jornada` | pesquisa | inteiro | não | 1 ou mais; só aparecem os jogos dessa jornada |
+| `golos` | pesquisa | inteiro | não | 0 ou mais; só aparecem os jogos com esse número de golos, ou mais, somando os das duas equipas |
 
 | Código | Quando | Corpo |
 | --- | --- | --- |
 | 200 | os parâmetros são válidos | lista de jogos, possivelmente vazia |
-| 400 | `jornada` não é um inteiro, ou é menor do que 1 | erro |
+| 400 | um parâmetro vem vazio, não é um inteiro, ou é menor do que o mínimo | erro |
 
-Com os dados do torneio, que código e que corpo tem cada pedido? No corpo, basta dizer quantos jogos vêm, ou que é um erro.
+Escreve o código da resposta de cada pedido e, quando é 200, que jogos vêm.
 
-1. `GET /api/jogos`
-2. `GET /api/jogos?jornada=2`
-3. `GET /api/jogos?jornada=5`
-4. `GET /api/jogos?jornada=0`
-5. `GET /api/jogos?jornada=segunda`
-6. `GET /api/jogos?equipa=1`
+| N.º | Pedido |
+| ---: | --- |
+| 1 | `/api/jogos` |
+| 2 | `/api/jogos?jornada=2` |
+| 3 | `/api/jogos?jornada=5` |
+| 4 | `/api/jogos?jornada=0` |
+| 5 | `/api/jogos?jornada=segunda` |
+| 6 | `/api/jogos?golos=4` |
+| 7 | `/api/jogos?golos=0` |
+| 8 | `/api/jogos?golos=` |
+| 9 | `/api/jogos?cor=azul` |
 
-Para o pedido 6, explica a tua resposta numa frase.
+Para o pedido 9, explica a tua resposta numa frase.
 
 Rever: [No contrato, cada pedido tem os parâmetros e as respostas](../04-api-express-e-contratos.md#no-contrato-cada-pedido-tem-os-parâmetros-e-as-respostas) e [O que chega no pedido verifica-se à entrada](../04-api-express-e-contratos.md#o-que-chega-no-pedido-verifica-se-à-entrada).
 
-### Exercício 2: o que está mal neste controller
+### Exercício 2: escrever um pedido no contrato
 
-Um colega escreveu assim a parte do controller que trata dos jogos e de uma equipa. A função `jogos` é para o contrato do exercício 1, e a `equipa` é para `GET /api/equipas/:id`, que responde como o `GET /api/artigos/:id` da papelaria. O controller tem também a `paraInteiro` do guia. No service, a `listarJogos` recebe um objeto com os filtros, e a `obterEquipa` devolve a equipa, ou `null` se ela não existir, como a `obterArtigo` da papelaria.
+Abre o `contrato-da-api.md` da pasta. Falta-lhe a forma de uma equipa, em JSON, e o pedido `GET /api/equipas/:id`, que mostra uma equipa. Escreve os dois, com as mesmas tabelas dos outros pedidos: a dos parâmetros e a das respostas.
 
-```js
-export function jogos(req, res) {
-  const jornada = Number(req.query.jornada);
-  if (!Number.isInteger(jornada) || jornada < 1) {
-    res.status(400).json({ erro: "O parâmetro jornada tem de ser um número inteiro, 1 ou maior" });
-    return;
-  }
-  res.json(listarJogos({ jornada }));
-}
-
-export function equipa(req, res) {
-  const id = paraInteiro(req.params.id);
-  if (id === null || id < 1) {
-    res.json({ erro: "O identificador da equipa tem de ser um número inteiro positivo" });
-    return;
-  }
-  const encontrada = obterEquipa(id);
-  if (encontrada === undefined) {
-    res.status(404).json({ erro: `Não existe a equipa ${id}` });
-    return;
-  }
-  res.json(encontrada);
-}
-```
-
-A API arranca sem nenhum erro no terminal, e mesmo assim este código tem três problemas diferentes. Para cada um, diz qual é, o que acontece por causa dele e como se corrige.
-
-Rever: [O que chega no pedido verifica-se à entrada](../04-api-express-e-contratos.md#o-que-chega-no-pedido-verifica-se-à-entrada) e [O controller verifica o pedido e escolhe a resposta](../04-api-express-e-contratos.md#o-controller-verifica-o-pedido-e-escolhe-a-resposta).
-
-<details>
-<summary>Pista</summary>
-
-Escolhe pedidos para cada função, os que correm bem e os que dão erro, e segue cada um de cabeça, linha a linha, até à resposta. Compara o código e o corpo com o que o contrato diz para esse pedido.
-
-</details>
-
-## No projeto torneio-api
-
-O projeto `torneio-api` não começa do zero. Parte do esqueleto publicado da papelaria, que já tem o `package.json` com os scripts e o Express, o `src/server.js` com a rota de estado, o `.env.example` e o `.gitignore`. Prepara-o antes do exercício 3:
-
-1. Copia a pasta [papelaria-api](../../exemplos/acesso-a-dados/papelaria-api/README.md) dos exemplos para a tua pasta de trabalho, e muda o nome da cópia para `torneio-api`. O teu projeto do laboratório é o jogo, e aqui não serve.
-2. No `package.json`, muda o `name` para `torneio-api` e escreve na `description` uma frase tua sobre a API do torneio.
-3. No `src/server.js`, troca a papelaria pelo torneio no comentário do início e no texto da rota de estado, que passa a ser `API do torneio de futsal`.
-4. Num terminal dentro da pasta `torneio-api`, corre `npm install`, cria o `.env` a partir do `.env.example`, como no laboratório do tema anterior, e arranca a API com `npm run dev`. Se o jogo do laboratório estiver ligado, para-o primeiro com Ctrl+C, ou muda a porta no `.env` da `torneio-api`. Os dois não podem usar a porta 3000 ao mesmo tempo.
-5. Cria o ficheiro `src/dados/torneio.dados.js` com os dados do cenário.
-
-O projeto está pronto quando `/api/estado` responde com o texto novo e `/api/equipas` dá 404, com a página `Cannot GET /api/equipas` do Express, porque essa rota ainda não existe.
-
-### Exercício 3: o contrato da torneio-api
-
-No projeto `torneio-api`, escreve o ficheiro `contrato-da-api.md` com:
-
-- `GET /api/equipas`, a lista das equipas;
-- `GET /api/equipas/:id`, uma equipa;
-- `GET /api/jogos`, com o filtro do exercício 1 e um filtro novo, `equipa`;
-- o formato dos erros e a resposta a qualquer outro pedido.
-
-Cada pedido leva as tabelas do guia: a dos parâmetros, quando os há, e a das respostas. Escreve também a forma de uma equipa e de um jogo, em JSON, como o guia faz para o artigo.
-
-As tabelas de `GET /api/jogos` são as do exercício 1, e podes partir delas.
-
-O filtro `equipa` é um pedido da comissão do torneio, que quer ver os jogos de uma equipa: `GET /api/jogos?equipa=3` dá os jogos da equipa 3. Acrescenta-o à tabela dos parâmetros de `GET /api/jogos`, com o tipo, os valores válidos e o que quer dizer, e acerta a linha do 400 na tabela das respostas.
-
-O que responde a API a `GET /api/jogos?equipa=9`, se não existe nenhuma equipa 9? Escreve a resposta no contrato, com o código e o corpo, e justifica-a numa frase por baixo da tabela.
+Quem ler só o teu contrato tem de saber o que responde a API a `/api/equipas/3`, a `/api/equipas/9`, a `/api/equipas/0` e a `/api/equipas/x`.
 
 Rever: [O contrato diz o que a API aceita e o que responde](../04-api-express-e-contratos.md#o-contrato-diz-o-que-a-api-aceita-e-o-que-responde) e [No contrato, cada pedido tem os parâmetros e as respostas](../04-api-express-e-contratos.md#no-contrato-cada-pedido-tem-os-parâmetros-e-as-respostas).
 
-### Exercício 4: as camadas do torneio
+### Exercício 3: um filtro novo
 
-Escreve, no projeto `torneio-api`, os ficheiros que cumprem o contrato do exercício 3. O ficheiro dos dados já o criaste ao preparar o projeto. Faltam:
+A comissão do torneio quer ver os jogos de uma equipa: `GET /api/jogos?equipa=3` dá os jogos da equipa 3, os que fez em casa e os que fez fora. Acrescenta o filtro `equipa` à tabela dos parâmetros de `GET /api/jogos`, com o tipo, os valores válidos e o que quer dizer.
 
-- `src/services/torneio.service.js`;
-- `src/controllers/torneio.controller.js`;
-- `src/rotas/torneio.rotas.js`;
-- no `src/server.js` que copiaste, a montagem das rotas e o middleware final.
+O que responde a API a `/api/jogos?equipa=9`, se não existe nenhuma equipa 9? Decide o código e o corpo. Se a tabela das respostas ainda não o disser, acrescenta-lhe uma linha. Por baixo dela, justifica a decisão numa frase.
 
-Os ficheiros têm o nome da API, `torneio`, e não o de um recurso, porque cada um trata das equipas e dos jogos.
+Rever: [O contrato diz o que a API aceita e o que responde](../04-api-express-e-contratos.md#o-contrato-diz-o-que-a-api-aceita-e-o-que-responde).
 
-A função `paraInteiro` do controller é a do guia, e podes copiá-la de lá. O resto escreve-lo tu, com os ficheiros dos artigos do guia como modelo e o teu contrato ao lado.
+## As equipas, camada a camada
 
-Uma decisão que o guia não tomou por ti: o router da papelaria era montado em `/api/artigos`, porque só tinha artigos. Este tem equipas e jogos. Onde o montas, e como ficam os caminhos dentro dele?
+Os ficheiros das camadas têm o nome da API, `torneio`, porque cada um trata das equipas e dos jogos: `src/services/torneio.service.js`, `src/controllers/torneio.controller.js` e `src/rotas/torneio.rotas.js`.
 
-Para verificar, com o contrato ao lado:
+### Exercício 4: o service das equipas
 
-| Pedido | Resultado esperado |
+Cria o service com duas funções, exportadas. A `listarEquipas()` devolve as equipas todas. A `obterEquipa(id)` recebe um número e devolve a equipa, ou `null` se ela não existir.
+
+Experimenta-o sem servidor, com `node experimentar-service.js`. Aparecem as quatro equipas, a equipa 10.º DS e `null`.
+
+Rever: [As camadas ligam-se com `export` e `import`](../04-api-express-e-contratos.md#as-camadas-ligam-se-com-export-e-import) e [O service fica com as regras, sem `req` nem `res`](../04-api-express-e-contratos.md#o-service-fica-com-as-regras-sem-req-nem-res).
+
+### Exercício 5: a lista das equipas
+
+Cria o controller e o router, e monta o router no `server.js`, para a API responder a `GET /api/equipas`.
+
+Com `node pedidos.js 5`, o `/api/estado` continua a responder, e o `/api/equipas` dá 200, com as quatro equipas.
+
+O router do guia só tinha atrações e montava-se em `/api/atracoes`. Este vai ter as equipas e, a partir do exercício 8, os jogos. Em que caminho o montas, e porquê? Responde no `respostas-04.md`.
+
+Rever: [As rotas ficam num router, que o `server.js` monta](../04-api-express-e-contratos.md#as-rotas-ficam-num-router-que-o-serverjs-monta).
+
+### Exercício 6: uma equipa
+
+Acrescenta o pedido `GET /api/equipas/:id`, como o escreveste no contrato.
+
+Com `node pedidos.js 6`:
+
+| Pedido | Resposta |
 | --- | --- |
-| `/api/equipas` | 200, as quatro equipas |
-| `/api/equipas/3` | 200, a equipa 10.º DS |
-| `/api/equipas/x` | 400 |
+| `/api/equipas/3` | 200, com a equipa 10.º DS |
 | `/api/equipas/9` | 404 |
+| `/api/equipas/0` | 400 |
+| `/api/equipas/x` | 400 |
+| `/api/equipas/1.5` | 400 |
+
+Cada erro tem a forma do contrato, com uma mensagem que diz o que está mal. Olha também para o terminal da API, que não pode mostrar nenhum erro, neste exercício e nos seguintes.
+
+Rever: [O controller verifica o pedido e escolhe a resposta](../04-api-express-e-contratos.md#o-controller-verifica-o-pedido-e-escolhe-a-resposta) e [O `Number` transforma um texto vazio em 0](../04-api-express-e-contratos.md#o-number-transforma-um-texto-vazio-em-0).
+
+### Exercício 7: o caminho que não existe
+
+Faz com que a API cumpra a última linha do contrato, a de qualquer outro pedido.
+
+Com `node pedidos.js 7`, o `/api/equipa`, o `/equipas` e o `/api/equipas/3/jogadores` dão 404, com `{"erro":"Rota não encontrada"}`. O `/api/estado` e o `/api/equipas/3` respondem como antes.
+
+Rever: [O middleware final fica depois de todas as rotas](../04-api-express-e-contratos.md#o-middleware-final-fica-depois-de-todas-as-rotas).
+
+## Os jogos
+
+### Exercício 8: os jogos de uma jornada
+
+Acrescenta à API o pedido `GET /api/jogos`, por agora só com o filtro `jornada`.
+
+Com `node pedidos.js 8`:
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos` | 200, os quatro jogos |
 | `/api/jogos?jornada=1` | 200, os jogos 1 e 2 |
-| `/api/jogos?jornada=7` | o que diz o contrato para uma jornada sem jogos |
+| `/api/jogos?jornada=7` | o que diz o contrato |
 | `/api/jogos?jornada=0` | o que diz o contrato |
+| `/api/jogos?jornada=` | o que diz o contrato |
+| `/api/jogos?jornada=1.5` | o que diz o contrato |
+| `/api/jogos?jornada=2x` | o que diz o contrato |
+| `/api/equipas` | 200, como antes |
+
+Rever: [O que chega no pedido verifica-se à entrada](../04-api-express-e-contratos.md#o-que-chega-no-pedido-verifica-se-à-entrada) e [O service fica com as regras, sem `req` nem `res`](../04-api-express-e-contratos.md#o-service-fica-com-as-regras-sem-req-nem-res).
+
+### Exercício 9: os outros dois filtros
+
+Acrescenta os filtros `golos` e `equipa`. Podem vir juntos, e com a `jornada`.
+
+Com `node pedidos.js 9`:
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos?golos=3` | 200, os jogos 1, 2 e 4 |
+| `/api/jogos?golos=4` | 200, os jogos 1, 2 e 4 |
+| `/api/jogos?golos=5` | 200, nenhum jogo |
+| `/api/jogos?golos=0` | 200, os quatro jogos |
+| `/api/jogos?golos=`, `?golos=-1` e `?golos=2.5` | 400 |
 | `/api/jogos?equipa=3` | 200, os jogos 2 e 3 |
 | `/api/jogos?equipa=3&jornada=2` | 200, só o jogo 3 |
-| `/api/jogos?equipa=9` | o que decidiste no contrato do exercício 3 |
-| `/api/jogos?equipa=x` | o que diz o contrato |
-| `/api/jornadas` | 404, `Rota não encontrada` |
+| `/api/jogos?equipa=1&golos=4` | 200, só o jogo 1 |
+| `/api/jogos?jornada=2&golos=4` | 200, só o jogo 4 |
+| `/api/jogos?equipa=9` | o que decidiste no exercício 3 |
+| `/api/jogos?equipa=0`, `?equipa=` e `?equipa=x` | 400 |
 
-Rever: [Parte 3: As camadas em código](../04-api-express-e-contratos.md#parte-3-as-camadas-em-código), [O middleware final fica depois de todas as rotas](../04-api-express-e-contratos.md#o-middleware-final-fica-depois-de-todas-as-rotas) e [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
+Faz também os pedidos do exercício 1, com `node pedidos.js 1`. Se alguma resposta não for a que previste, vê se o engano está na previsão ou no teu código.
+
+Rever: [O `Number` transforma um texto vazio em 0](../04-api-express-e-contratos.md#o-number-transforma-um-texto-vazio-em-0) e [Cada linha do contrato verifica-se com um pedido](../04-api-express-e-contratos.md#cada-linha-do-contrato-verifica-se-com-um-pedido).
+
+## Corrigir e juntar tudo
+
+### Exercício 10: encontra os erros
+
+O `exercicio-10.js` tem outra API, a dos campos onde se joga, num só ficheiro. O controller tem três erros, e nenhum dá uma mensagem no terminal. O contrato está nos comentários do início. Com `node exercicio-10.js`, o programa faz sete pedidos e mostra as respostas. Compara-as com o contrato, e corrige os três erros.
+
+Escolhe depois um dos três, o que mais te custou a descobrir, e escreve sobre ele três linhas, num comentário no fim do ficheiro. Na primeira vai o pedido, com o que devia responder e o que respondeu. Na segunda, a causa, e na terceira, a linha antes e depois da correção.
+
+Rever: [O controller verifica o pedido e escolhe a resposta](../04-api-express-e-contratos.md#o-controller-verifica-o-pedido-e-escolhe-a-resposta).
 
 <details>
 <summary>Pista</summary>
 
-Faz uma camada de cada vez, a começar pelo service, como no guia. Antes de haver controller, o service já se experimenta sem servidor, com um comando como o de [O service fica com as regras, sem `req` nem `res`](../04-api-express-e-contratos.md#o-service-fica-com-as-regras-sem-req-nem-res). O resto só se verifica no fim, com tudo montado.
+Escolhe um pedido que respondeu mal e segue-o de cabeça, linha a linha, desde a função do controller até à resposta.
 
 </details>
 
-## Desafios
+### Exercício 11: os empates e um jogo
 
-Os dois desafios fazem-se no projeto `torneio-api`, depois do exercício 4, e não dependem um do outro.
+Faltam dois pedidos do contrato: `GET /api/jogos/empates` e `GET /api/jogos/:id`. Acrescenta-os.
 
-### Os pontos de uma equipa
+Com `node pedidos.js 11`:
 
-A comissão do torneio quer saber os pontos de cada equipa. Uma vitória vale 3 pontos, um empate 1 e uma derrota 0.
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos/empates` | 200, só o jogo 2 |
+| `/api/jogos/3` | 200, o jogo 3 |
+| `/api/jogos/99` | 404 |
+| `/api/jogos/0`, `/api/jogos/1.5` e `/api/jogos/abc` | 400 |
+| `/api/jogos/empate`, sem o `s` | 400 |
 
-Acrescenta à API o pedido `GET /api/equipas/:id/pontos`, e ao contrato a entrada dele: os parâmetros, as respostas possíveis e a forma do JSON da resposta de sucesso. A forma é decisão tua, e o contrato di-la.
+Porque é que o último pedido dá 400, e não o 404 de um caminho que não existe? Responde no `respostas-04.md`.
 
-Tens de decidir em que camada fica a regra dos pontos. E a regra precisa de duas listas, as equipas (para saber se a equipa existe) e os jogos (para contar). Que camada as junta?
+Rever: [As rotas ficam num router, que o `server.js` monta](../04-api-express-e-contratos.md#as-rotas-ficam-num-router-que-o-serverjs-monta).
 
-Para verificar: com os dados desta ficha, as equipas 1 a 4 têm 3, 3, 4 e 1 pontos. A equipa 9 dá 404.
+### Exercício 12: os pontos de uma equipa
+
+A comissão do torneio quer saber os pontos de cada equipa. Uma vitória vale 3 pontos, um empate 1 e uma derrota 0. Acrescenta o pedido `GET /api/equipas/:id/pontos`, primeiro ao contrato e depois à API. A forma do JSON da resposta é decisão tua, e o contrato di-la.
+
+Com `node pedidos.js 12`:
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/equipas/1/pontos` | 200, com 3 pontos |
+| `/api/equipas/2/pontos` | 200, com 3 pontos |
+| `/api/equipas/3/pontos` | 200, com 4 pontos |
+| `/api/equipas/4/pontos` | 200, com 1 ponto |
+| `/api/equipas/9/pontos` | 404 |
+| `/api/equipas/0/pontos` e `/api/equipas/x/pontos` | 400 |
+| `/api/equipas/3` | 200, como antes |
+
+Muda depois o resultado do jogo 3, nos dados, para 1 a 1. Prevê os pontos de cada equipa, faz os pedidos outra vez e confere. No fim, repõe o 0 a 1.
+
+Rever: [O service fica com as regras, sem `req` nem `res`](../04-api-express-e-contratos.md#o-service-fica-com-as-regras-sem-req-nem-res) e [Exemplo guiado: do contrato às respostas verificadas](../04-api-express-e-contratos.md#exemplo-guiado-do-contrato-às-respostas-verificadas).
 
 <details>
 <summary>Pista</summary>
 
-Os jogos que contam para os pontos de uma equipa já os sabes escolher. São os do filtro `equipa` do exercício 4.
+Os jogos que contam para os pontos de uma equipa já os sabes escolher. São os do filtro `equipa` do exercício 9.
 
 </details>
 
@@ -197,25 +240,29 @@ Num jogo em que a equipa é a da casa, os golos marcados são os `golosCasa`; se
 
 </details>
 
-<details>
-<summary>Pista</summary>
+## Desafios
 
-Para saber se a equipa existe, já tens uma função que o faz.
+### Desafio 1: os jogos com os nomes
 
-</details>
+A interface React vai mostrar os jogos assim: "12.º IG 3 - 1 11.º IG". Com o contrato atual, o React recebe os números das equipas, e teria de pedir cada equipa à parte para saber o nome.
 
-### Os jogos com os nomes
+A API passa a poder devolver os jogos com os nomes das equipas. Como, decides tu: um parâmetro de pesquisa novo em `GET /api/jogos`, ou um caminho novo? A decisão fica no contrato, com a forma do JSON e, por baixo, a razão da tua escolha. O `/api/jogos` sem nada tem de continuar a responder como antes, mesmo depois de alguém pedir os jogos com os nomes.
 
-A interface React vai mostrar os jogos assim: "12.º IG 3 - 1 11.º IG". Com o contrato atual, o React recebe os números das equipas e teria de pedir cada equipa à parte para saber o nome.
+### Desafio 2: a classificação
 
-A API passa a poder devolver os jogos com os nomes das equipas. Como, decides tu: um parâmetro de pesquisa novo em `GET /api/jogos`, ou um caminho novo? A decisão fica no contrato, com a forma do JSON e, por baixo, a razão da tua escolha. A junção dos nomes é feita em que camada?
+Acrescenta ao contrato e à API o pedido `GET /api/classificacao`, com as quatro equipas por ordem. A forma do JSON é decisão tua. Primeiro vêm as que têm mais pontos. Entre equipas com os mesmos pontos, vem primeiro a que tem a maior diferença entre golos marcados e sofridos. Com os dados do torneio, a ordem é 10.º DS, 11.º IG, 12.º IG e 11.º PI. Se a ordem sair trocada, faz as contas de uma equipa à mão antes de mexeres no código.
+
+Muda depois o jogo 4 para 5 a 4, nos dados, e pede outra vez a classificação: a 12.º IG passa à frente da 11.º IG. O `/api/equipas` tem de continuar a dar as equipas pela ordem de sempre, antes e depois destes pedidos.
+
+Para saber mais: [o método `sort`, com uma função que compara dois elementos, na MDN](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Array/sort).
 
 ## Critérios de conclusão
 
-- O `respostas-04.md` tem os exercícios 1 e 2 respondidos, com a consequência e a correção de cada problema do exercício 2.
-- O `contrato-da-api.md` tem os três pedidos, o filtro `equipa`, a forma de uma equipa e de um jogo, o formato dos erros e a resposta a qualquer outro pedido.
-- A resposta à equipa 9 está escrita no contrato, e justificada.
-- Cada linha da tabela do exercício 4 dá o resultado esperado, e a da equipa 9 dá o que o teu contrato diz.
-- Entregaste o projeto sem a `node_modules` e sem o `.env`.
+- Os exercícios 1, 5 e 11 estão respondidos no `respostas-04.md`.
+- O `contrato-da-api.md` tem a forma de uma equipa, os pedidos de uma equipa e dos pontos, o filtro `equipa` e a resposta à equipa 9, justificada.
+- Os pedidos dos exercícios 5 a 9, 11 e 12 dão o que dizem as tabelas e o contrato, sem nenhum erro no terminal da API.
+- O service não usa `req` nem `res`, e o controller não usa os dados diretamente nem passa ao service o `req.query` inteiro.
+- O `exercicio-10.js` dá as sete respostas certas e acaba com as três linhas sobre um erro.
+- Entregas a pasta, sem a `node_modules`.
 
 ![Rodapé](../../imagens/rodape.png)
