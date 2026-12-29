@@ -2,11 +2,11 @@
 
 # Ficha de exercícios: Queries e paginação
 
-Treinas, com o clube de videojogos da escola, o que o guia fez com a papelaria. Lês os parâmetros de uma lista paginada, constróis o filtro, ordenas com desempate, escolhes um índice e encontras erros nas contas da página. Os exercícios 1 a 6 são obrigatórios, por esta ordem, e nenhum precisa do Atlas. Trabalhas numa pasta `ficha-06`, na raiz de um projeto teu com `"type": "module"` no `package.json`, como a `papelaria-api` ou a `cinema-da-escola`, e não na pasta do jogo. Sem um desses projetos, serve uma pasta com um `package.json` que diga só `{ "type": "module" }`. As respostas dos exercícios 1, 2, 3 e 6, e as dos desafios, vão para um `respostas-06.md`, com o número de cada alínea. Entregas a pasta com ele e com os ficheiros dos exercícios 4 e 5. Para rever: o [guia do tema](../06-queries-e-paginacao.md) e o [laboratório](../laboratorios/06-queries-e-paginacao-laboratorio.md).
+Treinas, no clube de videojogos da escola, a lista paginada de uma API: os parâmetros, o filtro, a ordem com desempate, o salto e o total. Os exercícios 1 a 12 são obrigatórios, por esta ordem. Trabalhas numa cópia da pasta [clube-api-ficha-06](../../exemplos/acesso-a-dados/clube-api-ficha-06/README.md), dos exemplos, e as respostas escritas ficam num `respostas-06.md`, dentro dela. Para rever: o [guia do tema](../06-queries-e-paginacao.md) e o [laboratório](../laboratorios/06-queries-e-paginacao-laboratorio.md).
 
 ## O cenário
 
-O clube de videojogos da escola, que conheces da ficha do tema 05, comprou mais quatro jogos, e a `clube-api` passou a ter uma lista paginada. O clube acrescentou também a regra que faltava: não há dois jogos com o mesmo título. Na base de teste, a coleção `jogos` tem estes dez:
+O clube de videojogos da escola, que conheces da ficha do tema 05, comprou mais quatro jogos e quer uma lista paginada na `clube-api`. Acrescentou também a regra que faltava: não há dois jogos com o mesmo título. Os jogos são estes dez:
 
 | `titulo` | `genero` | `jogadoresMax` | `disponivel` | `requisicoes` |
 | --- | --- | ---: | --- | ---: |
@@ -14,14 +14,14 @@ O clube de videojogos da escola, que conheces da ficha do tema 05, comprou mais 
 | Mario Kart 8 | Corrida | 4 | `false` | 21 |
 | Tetris | Puzzle | 1 | `true` | 3 |
 | Rocket League | Desporto | 4 | `true` | 9 |
-| Among Us | Festa | 10 | `true` | 0 |
+| Among Us | Festa | 15 | `true` | 0 |
 | Overcooked 2 | Festa | 4 | `false` | 6 |
 | EA Sports FC 25 | Desporto | 4 | `true` | 14 |
 | Portal 2 | Puzzle | 2 | `false` | 9 |
 | Just Dance 2025 | Festa | 6 | `true` | 6 |
 | Stardew Valley | Construção | 4 | `true` | 3 |
 
-O contrato da `clube-api` diz isto sobre a lista:
+O contrato da lista é este:
 
 **GET /api/jogos.** Lista os jogos, uma página de cada vez. Primeiro vêm os mais requisitados, e os jogos com as mesmas requisições vêm pelo título, de A a Z.
 
@@ -34,6 +34,8 @@ O contrato da `clube-api` diz isto sobre a lista:
 | `limite` | pesquisa | inteiro | não | de 1 a 6; sem ele, 3 |
 
 Os outros parâmetros são ignorados. A resposta é `{ pagina, limite, total, totalPaginas, jogos }`, e cada jogo da lista traz só o `_id`, o `titulo`, o `genero` e o `disponivel`. Responde 200 com os parâmetros válidos, mesmo sem jogos, e 400 quando um parâmetro tem um valor que não é válido, ou vem repetido.
+
+A API da pasta corre sem o Atlas. O modelo `Jogo` guarda os dez jogos em memória e usa-se como um modelo do Mongoose: o código que escreves no repository é o que escreverias com ele. O "Como correr" do README diz como se liga a API, em `http://localhost:3006`.
 
 ## Ler e decidir
 
@@ -60,13 +62,13 @@ Escreve primeiro os dez jogos pela ordem do contrato, numerados de 1 a 10. Cada 
 
 </details>
 
-### Exercício 2: a ordem com desempate
+### Exercício 2: o par que muda de página
 
-a) Escreve a constante `ORDEM_DA_LISTA` do repository do clube, com a ordem do contrato.
+Um colega escreveu a ordem da lista assim, sem mais nada: `{ requisicoes: -1 }`.
 
-b) Um colega escreveu `{ requisicoes: -1 }`, sem mais nada. Com três jogos por página, há um par de jogos em que um pode aparecer em duas páginas seguidas e o outro em nenhuma. Quais são, entre que páginas, e porquê?
+a) Com três jogos por página, há um par de jogos em que um pode aparecer em duas páginas seguidas e o outro em nenhuma. Quais são, entre que páginas, e porquê?
 
-c) No clube, o título pode desempatar. Que regra o permite? E se o clube deixasse de ter essa regra, que campo acrescentavas à ordem?
+b) No clube, o título pode desempatar. Que regra o permite? E se o clube deixasse de ter essa regra, que campo acrescentavas à ordem?
 
 Rever: [A ordenação precisa de um desempate](../06-queries-e-paginacao.md#a-ordenação-precisa-de-um-desempate).
 
@@ -80,172 +82,158 @@ b) A regra dos títulos que não se repetem pode ficar também na base. O que es
 
 c) Um colega propõe um índice em cada campo do jogo, "para ficar tudo rápido". Porque é que não se faz assim?
 
+Este exercício é só escrito: o modelo da pasta não tem schema nem `explain`.
+
 Rever: [Um índice poupa trabalho à base](../06-queries-e-paginacao.md#um-índice-poupa-trabalho-à-base).
 
-## Escrever e corrigir código
+## A lista do clube
 
-Os exercícios 4 e 5 correm sem internet e sem pacotes: são funções de JavaScript que recebem e devolvem objetos. Cada um traz um ficheiro de experiência, que corre o teu código com vários casos, no terminal, dentro da pasta `ficha-06`.
+A `clube-api` responde a `/api/jogos` com os jogos todos e com todos os campos. Nos exercícios 4 a 10, a lista passa a cumprir o contrato, uma parte de cada vez.
 
-### Exercício 4: os parâmetros da lista do clube
+Quem escolhe, ordena e corta a lista é a base, na consulta do repository. Depois do `await`, já não há `filter`, `sort`, `slice` nem `map`. O terminal ajuda a confirmar: a cada consulta, mostra o que saiu da base, como `Da base, Jogo.find: 10 documentos, com _id, titulo, genero, ...`.
 
-Cria o ficheiro `pesquisa.js` e escreve nele a função `lerPesquisa(query)`, exportada. Faz o que a `lerPesquisa` do guia faz, mas para os cinco parâmetros da lista do clube, com os tipos, os valores e os limites do contrato. Devolve `{ erro }`, com uma mensagem que diz qual é o parâmetro, ao primeiro problema, ou `{ pesquisa }`, com os valores lidos.
+### Exercício 4: só os campos da lista
 
-Ao lado dele, o `experimentar-pesquisa.js` corre a tua função com doze pedidos. Cria-o com este conteúdo:
+Faz com que cada jogo da lista traga só os campos que o contrato diz.
 
-```js check
-// experimentar-pesquisa.js: experimenta a função lerPesquisa, do exercício 4.
-// Corre-se na pasta ficha-06, com: node experimentar-pesquisa.js
-import { lerPesquisa } from "./pesquisa.js";
+`/api/jogos` passa a dar dez jogos como este:
 
-// Cada objeto é o que um pedido podia trazer em req.query.
-const pedidos = [
-  {},
-  { genero: "Festa", disponivel: "false" },
-  { jogadores: "16", pagina: "2", limite: "6" },
-  { jogadores: "0" },
-  { jogadores: "17" },
-  { genero: "festa" },
-  { genero: "Construção" },
-  { disponivel: "1" },
-  { limite: "7" },
-  { pagina: "" },
-  { genero: ["Festa", "Puzzle"] },
-  { ordem: "titulo" },
-];
-
-for (const query of pedidos) {
-  console.log(JSON.stringify(query), "dá", JSON.stringify(lerPesquisa(query)));
-}
+```json
+{ "_id": "6ae513e90dbc3fc3739b880c", "titulo": "Minecraft", "genero": "Construção", "disponivel": true }
 ```
 
-Cada linha tem de dar o que o contrato pede para esse pedido. Umas dão um `erro`, que fala de um parâmetro, e outras a `pesquisa`.
+No terminal, os jogos já saem da base só com esses quatro campos.
+
+Rever: [A lista leva só os campos que usa](../06-queries-e-paginacao.md#a-lista-leva-só-os-campos-que-usa).
+
+### Exercício 5: a ordem do contrato
+
+Põe a lista pela ordem do contrato, com o desempate.
+
+O primeiro jogo passa a ser o Mario Kart 8, e o último, o Among Us. O Portal 2 vem antes do Rocket League. Os dez vêm pela ordem que usaste no exercício 1.
+
+Rever: [A ordenação precisa de um desempate](../06-queries-e-paginacao.md#a-ordenação-precisa-de-um-desempate).
+
+### Exercício 6: o número da página
+
+A lista passa a aceitar o parâmetro `pagina`, com os valores do contrato. Neste exercício, só se verifica: quando o valor serve, a resposta continua a ser a lista inteira.
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos` | 200 |
+| `/api/jogos?pagina=2` | 200 |
+| `/api/jogos?pagina=0` | 400, com uma mensagem que fala da `pagina` |
+| `/api/jogos?pagina=1.5` | 400 |
+| `/api/jogos?pagina=` | 400 |
+| `/api/jogos?pagina=1&pagina=2` | 400 |
+
+A `paraInteiro` do tema 04 já está no controller.
 
 Rever: [Cada parâmetro passa ao seu tipo](../06-queries-e-paginacao.md#cada-parâmetro-passa-ao-seu-tipo).
+
+### Exercício 7: três jogos de cada vez
+
+Cada resposta passa a trazer só os três jogos da página pedida.
+
+As páginas 1 a 4 juntas dão os dez jogos, cada um uma vez, e a página 5 vem vazia. No terminal, nenhuma consulta devolve mais de três documentos.
+
+Rever: [Uma página salta e limita](../06-queries-e-paginacao.md#uma-página-salta-e-limita).
+
+### Exercício 8: quantas páginas há
+
+A resposta passa a ter a forma do contrato, `{ pagina, limite, total, totalPaginas, jogos }`, com o limite de 3.
+
+O `total` não muda de página para página, e o `totalPaginas` também não. A última página que o `totalPaginas` anuncia tem pelo menos um jogo, e a seguinte vem vazia.
+
+Rever: [O total diz quantas páginas há](../06-queries-e-paginacao.md#o-total-diz-quantas-páginas-há).
+
+### Exercício 9: os jogos de um género
+
+A lista passa a aceitar o parâmetro `genero`, com os valores do contrato.
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos?genero=Festa` | 200, com três jogos, todos de Festa, `total` 3 e `totalPaginas` 1 |
+| `/api/jogos?genero=Construção` | 200, com dois jogos, os dois de Construção, e `total` 2 |
+| `/api/jogos?genero=festa` | 400, com uma mensagem que fala do `genero` |
+| `/api/jogos?genero=Festa&genero=Puzzle` | 400 |
+
+Rever: [O servidor constrói o filtro](../06-queries-e-paginacao.md#o-servidor-constrói-o-filtro) e [Cada parâmetro passa ao seu tipo](../06-queries-e-paginacao.md#cada-parâmetro-passa-ao-seu-tipo).
+
+### Exercício 10: os outros três parâmetros
+
+Faltam o `disponivel`, o `jogadores` e o `limite`. Acrescenta-os à lista.
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/jogos?disponivel=false` | 200, com `total` 3 |
+| `/api/jogos?disponivel=1` | 400 |
+| `/api/jogos?jogadores=4` | 200, com `total` 8 |
+| `/api/jogos?jogadores=16` | 200, com `total` 0 |
+| `/api/jogos?jogadores=0` | 400 |
+| `/api/jogos?jogadores=17` | 400 |
+| `/api/jogos?limite=6&pagina=2` | 200, com quatro jogos e `totalPaginas` 2 |
+| `/api/jogos?limite=7` | 400 |
+| `/api/jogos?ordem=titulo` | 200, igual à resposta sem parâmetros |
+
+Faz também `/api/jogos?genero=Festa&disponivel=true&jogadores=6`. Que jogos vêm, e que duas razões deixam o Overcooked 2 de fora?
+
+A lista cumpre agora o contrato todo. Faz os sete pedidos do exercício 1 e compara com o que escreveste. Se houver diferenças, descobre quem se enganou: tu ou a API.
+
+Rever: [Cada parâmetro passa ao seu tipo](../06-queries-e-paginacao.md#cada-parâmetro-passa-ao-seu-tipo) e [O servidor constrói o filtro](../06-queries-e-paginacao.md#o-servidor-constrói-o-filtro).
 
 <details>
 <summary>Pista</summary>
 
-A função `paraInteiro` do guia 04 não está em nenhum ficheiro da pasta: copia-a para o `pesquisa.js`. A lista dos géneros também fica nesse ficheiro.
+O `jogadores` não tem o nome de nenhum campo dos jogos. Lê outra vez, no contrato, que jogos é que ele escolhe.
 
 </details>
 
-### Exercício 5: o filtro dos jogos
+## Corrigir e juntar tudo
 
-Cria o ficheiro `filtro.js` e escreve nele a função `construirFiltro(criterios)`, exportada. Recebe os critérios já verificados, com o `genero`, o `disponivel` e o `jogadores`, todos opcionais, e devolve o filtro do MongoDB que escolhe os jogos que o contrato pede.
+### Exercício 11: encontra os erros
 
-O `experimentar-filtro.js` escreve o filtro que a tua função dá a cinco critérios. Cria-o com este conteúdo:
+O `exercicio-11.js` tem outra lista do clube, a dos acessórios, com quatro erros nas funções. Os comentários do início dizem o que a lista devia fazer. Com `node exercicio-11.js`, o programa mostra cinco casos e o que cada um deu. Corrige os quatro erros.
 
-```js check
-// experimentar-filtro.js: experimenta a função construirFiltro, do exercício 5.
-// Corre-se na pasta ficha-06, com: node experimentar-filtro.js
-import { construirFiltro } from "./filtro.js";
-
-// Cada objeto são os critérios que o service passa ao repository.
-const criterios = [
-  {},
-  { genero: "Puzzle" },
-  { disponivel: false },
-  { jogadores: 4 },
-  { genero: "Festa", disponivel: true, jogadores: 6 },
-];
-
-for (const c of criterios) {
-  console.log(JSON.stringify(c), "dá", JSON.stringify(construirFiltro(c)));
-}
-```
-
-Confere à mão, com a tabela do cenário, que o filtro de `{ jogadores: 4 }` escolhe oito jogos: todos menos o Tetris e o Portal 2. Num comentário no fim do `filtro.js`, escreve que jogos escolhe o último filtro da lista, e porquê.
-
-Rever: [O servidor constrói o filtro](../06-queries-e-paginacao.md#o-servidor-constrói-o-filtro).
-
-### Exercício 6: encontra os erros
-
-Há pelo menos um erro em cada um dos dois pedaços de código da `clube-api` que se seguem. Em cada alínea, o resto do código está certo. Para cada pedaço, escreve no `respostas-06.md` o que acontece, com o pedido que o mostra e a resposta que dá, a causa e a correção.
-
-a) A função do service que devolve uma página:
-
-```js
-/**
- * Devolve uma página da lista dos jogos, com os que cumprem os critérios.
- * @param {object} pesquisa a pagina, o limite e os critérios opcionais, já verificados
- * @returns {Promise<object>} { pagina, limite, total, totalPaginas, jogos }
- */
-export async function pesquisarJogos(pesquisa) {
-  const criterios = {};
-  if (pesquisa.genero !== undefined) {
-    criterios.genero = pesquisa.genero;
-  }
-  if (pesquisa.disponivel !== undefined) {
-    criterios.disponivel = pesquisa.disponivel;
-  }
-  if (pesquisa.jogadores !== undefined) {
-    criterios.jogadores = pesquisa.jogadores;
-  }
-  const salto = pesquisa.pagina * pesquisa.limite;
-  const jogos = await procurarJogos(criterios, salto, pesquisa.limite);
-  const total = await contarJogos(criterios);
-  return {
-    pagina: pesquisa.pagina,
-    limite: pesquisa.limite,
-    total: total,
-    totalPaginas: Math.floor(total / pesquisa.limite),
-    jogos: jogos,
-  };
-}
-```
-
-b) A função do repository que conta os jogos:
-
-```js
-/**
- * Conta os jogos que cumprem os critérios, em todas as páginas.
- * @param {object} criterios com genero, disponivel e jogadores, todos opcionais e já verificados
- * @returns {Promise<number>} quantos jogos há, possivelmente 0
- */
-export async function contarJogos(criterios) {
-  const total = await Jogo.countDocuments({});
-  return total;
-}
-```
+Depois, escreve sobre um só dos erros, o que te deu mais trabalho a encontrar. São três linhas, num comentário no fim do ficheiro: o caso, com o que devia dar e o que deu; a causa; e a linha que mudaste, antes e depois.
 
 Rever: [Uma página salta e limita](../06-queries-e-paginacao.md#uma-página-salta-e-limita) e [O total diz quantas páginas há](../06-queries-e-paginacao.md#o-total-diz-quantas-páginas-há).
 
 <details>
 <summary>Pista</summary>
 
-Na alínea a), segue o pedido da página 1 com os dez jogos e confere com as tuas respostas do exercício 1. Na b), compara o total de dois pedidos diferentes.
+Escreve primeiro os sete acessórios por nome, em grupos de três. Depois compara cada caso com eles e com as regras do contrato.
 
 </details>
 
+### Exercício 12: o ecrã da entrada
+
+Queremos um pedido novo para o ecrã que está à entrada do clube, `GET /api/jogos/para-levar`: a lista dos jogos que se podem levar hoje.
+
+A lista tem só os jogos disponíveis. Primeiro vêm os que dão para mais jogadores, e os que dão para os mesmos vêm pelo título, de A a Z. São quatro por página, e a página pede-se com o parâmetro `pagina`, com as regras de `/api/jogos`. De cada jogo, o ecrã mostra só o título e o número de jogadores, sem o `_id`. A resposta tem esta forma:
+
+```json
+{ "pagina": 2, "total": 7, "totalPaginas": 2, "jogos": [{ "titulo": "Rocket League", "jogadoresMax": 4 }, { "titulo": "Stardew Valley", "jogadoresMax": 4 }, { "titulo": "Tetris", "jogadoresMax": 1 }] }
+```
+
+O pedido recusa, com 400, uma `pagina` que não seja um número inteiro, 1 ou mais, e ignora os outros parâmetros. O `/api/jogos` continua a responder como antes.
+
+Rever: [Exemplo guiado: a lista das atrações, página a página](../06-queries-e-paginacao.md#exemplo-guiado-a-lista-das-atrações-página-a-página).
+
 ## Desafios
 
-### Desafio 1: a consulta da página
+### Desafio 1: em que página está um jogo
 
-Escreve no `respostas-06.md` a função `procurarJogos(criterios, salto, limite)` do repository do clube, com a `construirFiltro` do exercício 5, a projeção da lista e a ordem do exercício 2. Junta-lhe a `contarJogos(criterios)`, já corrigida. Diz também porque é que as duas recebem o mesmo filtro, mas só uma recebe o salto e o limite.
+O clube quer pôr na ficha de cada jogo uma ligação "ver na lista", que abre a página da lista onde o jogo aparece, com três jogos por página. Para isso, a API tem de contar quantos jogos vêm antes dele na ordem do contrato. O MongoDB tem o operador `$or`, que recebe uma lista de condições e escolhe os documentos que cumprem pelo menos uma. O `$lt` também compara textos, pela mesma ordem do `sort`.
 
-### Desafio 2: em que página está um jogo
-
-O clube quer pôr na página de cada jogo uma ligação "ver na lista", que abre a página da lista onde o jogo aparece, com três jogos por página. Para isso, a API tem de contar quantos jogos vêm antes dele na ordem do contrato. O MongoDB tem o operador `$or`, que recebe uma lista de condições e escolhe os documentos que cumprem pelo menos uma. O `$lt` também compara textos, pela mesma ordem do `sort`. Escreve o filtro que conta os jogos que vêm antes do Tetris, e a conta que dá a página dele. Confere com a tua lista do exercício 1.
-
-### Desafio 3: o limite do clube
-
-Há um erro nesta parte da `lerPesquisa` do clube, a que lê o limite, com `const LIMITE_MAXIMO = 6;` por cima. Escreve no `respostas-06.md` o pedido que o mostra, a causa e a correção.
-
-```js
-  if (query.limite !== undefined) {
-    const limite = paraInteiro(query.limite);
-    if (limite === null || limite < 1 || limite >= LIMITE_MAXIMO) {
-      return { erro: `O parâmetro limite tem de ser um número inteiro de 1 a ${LIMITE_MAXIMO}` };
-    }
-    pesquisa.limite = limite;
-  }
-```
+Cria o ficheiro `desafio-1.js`, na raiz da pasta, e importa nele o modelo `Jogo`. Escreve uma função que recebe um jogo, com todos os campos, e devolve o número da página da lista em que ele está. Experimenta-a com os dez jogos que o `Jogo.find({})` devolve, e não só com um, e confere com o exercício 1.
 
 ## Critérios de conclusão
 
-- Os exercícios 1, 2, 3 e 6 estão respondidos no `respostas-06.md`, com o porquê de cada resposta.
-- O `experimentar-pesquisa.js` corre, e cada uma das doze linhas dá o que o contrato pede para esse pedido.
-- O `experimentar-filtro.js` corre, o filtro de `{ jogadores: 4 }` escolhe os oito jogos, e o `filtro.js` acaba com o comentário sobre o último filtro.
-- No exercício 6, cada erro tem o pedido que o mostra, a causa e a correção.
+- Os exercícios 1, 2 e 3 e a pergunta do 10 estão respondidos no `respostas-06.md`, e os três últimos com o porquê.
+- O `/api/jogos` responde o que dizem as tabelas dos exercícios 6, 9 e 10, e as páginas 1 a 4 dão os dez jogos, cada um uma vez. No terminal, a base devolve só os jogos e os campos de cada página.
+- O `exercicio-11.js` dá as cinco respostas certas e acaba com as três linhas sobre um erro.
+- O `/api/jogos/para-levar` dá os sete jogos disponíveis em duas páginas, pela ordem pedida.
+- Entregas a pasta, sem a `node_modules`.
 
 ![Rodapé](../../imagens/rodape.png)

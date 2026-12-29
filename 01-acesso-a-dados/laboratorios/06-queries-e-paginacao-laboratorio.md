@@ -51,7 +51,28 @@ fechado-na-escola/
 
    O que deves ver: `nothing to commit, working tree clean` (nada para guardar), e o commit do passo 5 no topo da lista. Se o `git status` mostrar ficheiros, faz o commit do passo 5 antes de continuares, como na fase 9 desse passo.
 
-2. Repõe as cenas da história na base de teste, porque as respostas deste laboratório contam com as onze cenas do seed:
+2. O jogo precisa de três correções antes de continuares. A primeira é no passo 4: um `DELETE` do código `inicio` com um espaço à frente apagava a cena onde a história começa. O service comparava o texto do pedido, e o Mongoose tira o espaço quando procura. Em `src/services/cenas.service.js`, na `apagarCena`, troca a linha `if (codigo === CENA_INICIAL) {` por esta, que compara a cena que a base devolveu:
+
+   ```js
+     if (cena.codigo === CENA_INICIAL) {
+   ```
+
+   A segunda é no contrato. O primeiro parágrafo do `contrato-da-api.md` diz que todas as respostas são JSON, e a de uma cena apagada não tem corpo. Troca-o por este:
+
+   ```markdown
+   Todas as respostas da API, de sucesso e de erro, são JSON, menos a de uma cena apagada, que não tem corpo. Os pedidos e as respostas que aqui não estão não fazem parte da API.
+   ```
+
+   A terceira é no Mongoose, que tem falhas de segurança descobertas depois de o instalares. Instala a versão que as corrige, e guarda as três correções num commit só delas:
+
+   ```bash
+   npm install mongoose@9.13.7
+   git commit -am "Correções: a cena inicio, o contrato e o Mongoose 9.13.7"
+   ```
+
+   O que deves ver: `found 0 vulnerabilities` e, no commit, `4 files changed`. São o `cenas.service.js`, o `contrato-da-api.md`, o `package.json` e o `package-lock.json`. Se o Git disser `nothing to commit`, o teu projeto já tinha as três.
+
+3. Repõe as cenas da história na base de teste, porque as respostas deste laboratório contam com as onze cenas do seed:
 
    ```bash
    npm run seed
@@ -59,7 +80,7 @@ fechado-na-escola/
 
    O que deves ver: a ligação à `fechado-na-escola-teste`, quantas cenas o seed apagou e `Inseridas 11 cenas`. As cenas que criaste com o formulário do passo 5 saem da base. Com `O seed falhou`, segue [O seed ou o jogo não chegam à base de dados](#o-seed-ou-o-jogo-não-chegam-à-base-de-dados).
 
-3. Liga o jogo no mesmo terminal, que fica com ele a correr até ao fim do laboratório:
+4. Liga o jogo no mesmo terminal, que fica com ele a correr até ao fim do laboratório:
 
    ```bash
    npm run dev
@@ -67,9 +88,9 @@ fechado-na-escola/
 
    O que deves ver: a mesma linha da base de teste, e depois `Fechado na escola em http://localhost:3000`. É o primeiro terminal, onde aparecem os pedidos e os erros.
 
-4. No menu "Terminal", escolhe "New Terminal": é o segundo terminal, onde vais escrever os comandos.
+5. Abre um segundo terminal na mesma pasta. É nele que vais escrever os comandos.
 
-5. No browser, abre `http://localhost:3000/api/cenas`. O que deves ver: uma lista com as onze cenas, cada uma com todos os campos, do `_id` ao `__v`. É a lista que este laboratório vai mudar.
+6. No browser, abre `http://localhost:3000/api/cenas`. O que deves ver: uma lista com as onze cenas, cada uma com todos os campos, do `_id` ao `__v`. É a lista que este laboratório vai mudar.
 
 Se continuas o laboratório numa aula seguinte, abre a pasta e os dois terminais, e liga o jogo com `npm run dev` no primeiro, sem o seed. Depois, retoma na fase em que paraste.
 
@@ -111,13 +132,11 @@ Escreves no contrato a lista nova, antes de qualquer código: os quatro parâmet
    | 400 | um parâmetro vem com um valor que não é válido, ou repetido | erro |
    ````
 
-   O `destino` responde a uma pergunta de quem edita a história: que cenas levam à secretaria?
+   O `destino` responde a uma pergunta de quem edita a história: que cenas levam à secretaria? Com `?destino=sotao`, a resposta é nenhuma: 200, com a lista vazia, porque nenhuma cena leva a um sótão. Com `GET /api/cenas/sotao`, pede-se a própria cena, que não existe: 404.
 
 ### Paragem 1
 
 O contrato tem a lista nova, com os quatro parâmetros, a forma da página e os dois códigos. Compara o teu com o [contrato da pasta fechado-na-escola-passo-06](../../exemplos/acesso-a-dados/fechado-na-escola-passo-06/contrato-da-api.md), nos exemplos. Tem de ser igual, tirando a imagem do cabeçalho e a do rodapé, se o teu não as tiver.
-
-Pensa antes de continuares: o pedido `/api/cenas?destino=sotao` pede as cenas que levam a uma cena que não existe. Porque é que o contrato lhe responde 200, e não 404? A resposta: é uma pesquisa, e uma pesquisa sem resultados é uma lista vazia. O 404 é para um recurso que não existe, como a cena de `GET /api/cenas/sotao`.
 
 ## Fase 2: O servidor constrói o filtro
 
@@ -181,6 +200,8 @@ O controller passa a ler os dois filtros, cada um verificado e no seu tipo, e o 
    }
    ```
 
+   Os `criterios` levam só os filtros, porque a `pesquisa` vai ter também a página e o limite, que não entram no filtro.
+
    A `listarCenas` fica, porque o formulário da cena nova, do passo 5, usa-a para as opções do destino. A lista da API passa a usar a `pesquisarCenas`.
 
 3. O controller lê o pedido. Em `src/controllers/cenas.controller.js`, no `import` do service, troca `listarCenas,` por `pesquisarCenas,`. Depois, a seguir à constante `CAMPOS_DE_TEXTO`, acrescenta a função que lê os parâmetros:
@@ -222,7 +243,7 @@ O controller passa a ler os dois filtros, cada um verificado e no seu tipo, e o 
    }
    ```
 
-   É a forma da `lerCamposDaCena` do passo 4, para os parâmetros de pesquisa: devolve `{ erro }` ou o objeto lido. Os três tipos de parâmetro, e como se converte cada um, estão em [Cada parâmetro passa ao seu tipo](../06-queries-e-paginacao.md#cada-parâmetro-passa-ao-seu-tipo).
+   É a forma da `lerCamposDaCena` do passo 4, para os parâmetros de pesquisa: devolve `{ erro }` ou `{ pesquisa }`. O `destino` é texto livre, e basta confirmar que veio uma só vez e que não está vazio. Rever: [Cada parâmetro passa ao seu tipo](../06-queries-e-paginacao.md#cada-parâmetro-passa-ao-seu-tipo).
 
 4. Ainda no controller, substitui a função `listar` por esta, que usa a `lerPesquisa`:
 
@@ -251,11 +272,11 @@ O controller passa a ler os dois filtros, cada um verificado e no seu tipo, e o 
 
    O que deves ver: `[]`, a lista vazia, com o código 200. Uma cena final não tem escolhas, e por isso nenhuma cumpre as duas condições. Com dois campos no filtro, a cena tem de cumprir os dois, como no tema 02.
 
+9. Abre `http://localhost:3000/api/cenas?texto=nada`, com um parâmetro que o contrato não tem. O que deves ver: as onze cenas. A `lerPesquisa` não lê o `texto`, que fica no `req.query` e nunca chega à base. Se o repository usasse o pedido como filtro, com `Cena.find(req.query)`, procurava as cenas cujo texto fosse exatamente "nada", e a lista vinha vazia.
+
 ### Paragem 2
 
 A lista aceita o `final` e o `destino`, cada um verificado no controller, e o repository constrói o filtro. Um valor que não serve dá 400, e uma pesquisa sem resultados dá a lista vazia.
-
-Pensa antes de continuares: abre `http://localhost:3000/api/cenas?texto=nada`. Porque é que vêm as onze cenas, e não nenhuma? A resposta: o `texto` não está no contrato, e a `lerPesquisa` não o lê. Fica no `req.query`, que nunca chega à base, e a lista vem sem filtros. Com `Cena.find(req.query)`, a API procurava as cenas cujo texto fosse exatamente "nada", e voltava vazia.
 
 ## Fase 3: A lista leva só os campos que usa
 
@@ -280,6 +301,8 @@ Cada cena da lista passa a levar só o código, o título e o final, e o resto f
 
 3. Abre outra vez `http://localhost:3000/api/cenas?final=true`. O que deves ver: as mesmas quatro cenas, cada uma só com três campos, como `{"codigo":"fim-telhado","titulo":"Cá fora!","final":true}`. A projeção não muda que cenas vêm, porque isso é trabalho do filtro: muda só o que vem de cada uma.
 
+   Também se podiam tirar os campos com um `map`, no controller. Mas aí as cenas vinham inteiras da base até ao servidor, e só lá se deitava fora o que sobrava. Com a projeção na consulta, o texto e as escolhas nem saem da base.
+
 4. Provoca um erro de propósito: na `CAMPOS_DA_LISTA`, acrescenta `texto: 0` a seguir a `final: 1`, guarda e recarrega a página. O que deves ver: `{"erro":"Erro interno do servidor"}`, e no primeiro terminal `Erro interno: Cannot do exclusion on field texto in inclusion projection`. Numa projeção não se misturam campos a mostrar com campos a esconder, a não ser o `_id: 0`, e quem recusa é o MongoDB. Para corrigir, tira o `texto: 0` e guarda.
 
 5. Abre `http://localhost:3000/cenas/nova`, a página do formulário do passo 5. O que deves ver: o formulário, com as onze cenas na lista do destino. O formulário usa a `listarCenas`, que continua a trazer as cenas inteiras.
@@ -287,8 +310,6 @@ Cada cena da lista passa a levar só o código, o título e o final, e o resto f
 ### Paragem 3
 
 A lista da API traz só o código, o título e o final de cada cena, e o formulário do passo 5 continua como estava.
-
-Pensa antes de continuares: porque é que a projeção se escreve na consulta, e não com um `map` no controller, depois de a base responder? A resposta: com a projeção na consulta, o texto e as escolhas nem saem da base. Com um `map`, as cenas vinham inteiras da base até ao servidor, e só lá se deitava fora o que sobrava.
 
 ## Fase 4: Uma página salta e limita
 
@@ -331,6 +352,8 @@ A lista passa a vir aos bocados de cinco cenas, na forma de página do contrato.
        pesquisa.limite = limite;
      }
    ```
+
+   Guarda e abre `http://localhost:3000/api/cenas?limite=11`. O que deves ver: `{"erro":"O parâmetro limite tem de ser um número inteiro de 1 a 10"}`, com o código 400. Com um limite aceite, a lista ainda vem inteira.
 
 4. Uma página precisa de uma ordem, para a página 2 continuar onde a 1 acabou. A ordem do contrato tem duas partes, e nesta fase escreves só a primeira: as cenas em que o jogo continua, e depois as finais. Em `src/repositories/cenas.repository.js`, a seguir à constante `CAMPOS_DA_LISTA`, acrescenta:
 
@@ -416,19 +439,17 @@ A lista passa a vir aos bocados de cinco cenas, na forma de página do contrato.
 
 8. Abre `http://localhost:3000/api/cenas`. O que deves ver: um objeto, que começa por `{"pagina":1,"limite":5,"total":11,"totalPaginas":3,"cenas":[`, com cinco cenas, todas com `"final":false`. A página tem o tamanho do limite por omissão, e o total conta as onze cenas.
 
+   O contrato pede também a ordem do código, e estas cinco não a seguem. A ordem ainda só tem o `final`, e as sete cenas com `"final":false` estão empatadas.
+
 9. Abre `http://localhost:3000/api/cenas?pagina=3`. O que deves ver: `"pagina":3` e uma só cena, final. As páginas 1 e 2 têm cinco cenas cada, e sobra uma para a 3.
 
 10. Antes de abrires o próximo endereço, prevê a resposta: `http://localhost:3000/api/cenas?pagina=4` pede uma página que já não existe. Abre-o.
 
     O que deves ver: o código 200, com `"total":11`, `"totalPaginas":3` e `"cenas":[]`. O salto é 15, mais do que as onze cenas, e a página vem vazia, sem erro, como diz o contrato.
 
-11. Abre `http://localhost:3000/api/cenas?limite=11`. O que deves ver: `{"erro":"O parâmetro limite tem de ser um número inteiro de 1 a 10"}`, com o código 400.
-
 ### Paragem 4
 
 A lista chega aos bocados de cinco cenas, com o total e o número de páginas, e o controller recusa a página e o limite fora do contrato.
-
-Pensa antes de continuares: na página 1, as cenas não vêm pela ordem do código, como o contrato pede. A ordem tem só o `final`, e há sete cenas com `"final":false`. Que ordem dá a base a essas sete? A resposta: nenhuma que se possa garantir. Entre cenas empatadas na ordenação, a base devolve-as pela ordem que lhe der jeito, e essa ordem pode mudar de um pedido para o outro.
 
 ## Fase 5: A ordenação precisa de um desempate
 
@@ -440,7 +461,7 @@ Juntas as três páginas e vês o que a ordem só pelo `final` faz às cenas emp
    - `http://localhost:3000/api/cenas?pagina=2`
    - `http://localhost:3000/api/cenas?pagina=3`
 
-   O que podes ver: as onze cenas deviam aparecer cada uma uma vez. É possível que uma cena apareça em duas páginas e outra em nenhuma. Por exemplo, a `inicio` e a `secretaria` nas páginas 1 e 2, e a `escadas` e a `sala-12` em nenhuma. As páginas são pedidos separados, e em cada um a base pode ordenar os empatados de outra maneira.
+   As onze cenas deviam aparecer uma vez cada. O que podes ver: uma cena em duas páginas e outra em nenhuma. Por exemplo, a `inicio` e a `secretaria` nas páginas 1 e 2, e a `escadas` e a `sala-12` em nenhuma. Entre cenas empatadas, a base não garante ordem nenhuma. Cada página é um pedido separado, e em cada um pode ordená-las de outra maneira.
 
 2. Se as tuas três páginas tiverem as onze cenas, sem repetidas, experimenta com quatro cenas por página, nas páginas 1, 2 e 3:
 
@@ -459,6 +480,8 @@ Juntas as três páginas e vês o que a ordem só pelo `final` faz às cenas emp
    const ORDEM_DA_LISTA = { final: 1, codigo: 1 };
    ```
 
+   O título não servia: nada impede duas cenas com o mesmo, e o formulário do passo 5 aceita um título que já existe.
+
    Guarda. O jogo reinicia sozinho.
 
 4. Abre outra vez as três páginas de cinco cenas. O que deves ver:
@@ -475,11 +498,9 @@ Juntas as três páginas e vês o que a ordem só pelo `final` faz às cenas emp
 
 A lista tem a ordem do contrato, com o desempate pelo código, e as páginas juntas dão as onze cenas, sem repetidas nem em falta.
 
-Pensa antes de continuares: porque é que o título não servia como desempate, se as onze cenas do seed têm títulos diferentes? A resposta: nada impede duas cenas com o mesmo título, e o formulário do passo 5 cria uma sem perguntar. O desempate tem de ser um campo que nunca se repete, e no jogo é o código.
-
 ## Fase 6: Um índice poupa trabalho à base
 
-Medes quantas cenas a base lê para encontrar uma cena pelo código, a procura que o jogo faz em cada página e em cada escolha. Depois, pões um índice único no código e medes outra vez. Rever: [Um índice poupa trabalho à base](../06-queries-e-paginacao.md#um-índice-poupa-trabalho-à-base).
+Medes quantas cenas a base lê para encontrar uma cena pelo código, a procura que o jogo faz a cada cena que mostra e a cada escolha do jogador. Depois, pões um índice único no código e medes outra vez. Rever: [Um índice poupa trabalho à base](../06-queries-e-paginacao.md#um-índice-poupa-trabalho-à-base).
 
 1. A medição é um script à parte, como o seed. Cria `src/medir-procura.js` com este conteúdo:
 
@@ -551,11 +572,11 @@ Medes quantas cenas a base lê para encontrar uma cena pelo código, a procura q
 
 6. No Atlas, no "Data Explorer", abre a coleção `cenas` da base `fechado-na-escola-teste` e o separador "Indexes" (índices). O que deves ver: dois índices, o `_id_`, que o MongoDB cria em todas as coleções, e o `codigo_1`, marcado como único (`UNIQUE`). O `1` do nome quer dizer ordem crescente, como na ordenação.
 
+   Ser único também protege o código. O service já recusa um repetido, com o 409, mas primeiro verifica e só depois insere. Dois pedidos ao mesmo tempo podem passar os dois pela verificação, e aí é o índice que recusa o segundo.
+
 ### Paragem 6
 
 O código das cenas tem um índice único, e a base encontra uma cena pelo código sem ler as outras.
-
-Pensa antes de continuares: o seed apaga as cenas todas e volta a inseri-las. O índice desaparece no próximo `npm run seed`? A resposta: não. O `deleteMany` apaga os documentos, e não a coleção nem os seus índices. E, mesmo que o índice faltasse, o Mongoose voltava a pedi-lo da próxima vez que o jogo se ligasse.
 
 ## Fase 7: Cada linha do contrato verifica-se com um pedido
 
@@ -567,7 +588,7 @@ Reconstróis a base de teste e verificas cada linha da lista nova no contrato co
    npm run seed
    ```
 
-   O que deves ver: as onze cenas inseridas, como na preparação do projeto. As respostas da tabela contam com elas.
+   O que deves ver: as onze cenas inseridas, como na preparação do projeto. As respostas da tabela contam com elas. O índice da fase 6 continua lá: o `deleteMany` do seed apaga os documentos, e não a coleção nem os seus índices.
 
 2. Abre no browser cada endereço desta lista, pela ordem. Todos começam por `http://localhost:3000/api/cenas`, e a tabela mostra só o que vem a seguir:
 
@@ -591,6 +612,8 @@ Reconstróis a base de teste e verificas cada linha da lista nova no contrato co
 
    Vês o código no separador "Rede", na coluna "Status" (estado). Em todas as respostas 200, cada cena tem só o `codigo`, o `titulo` e o `final`.
 
+   O pedido 7 tem os quatro parâmetros e passa por todas as camadas. O controller lê e verifica os quatro. O service põe os filtros de um lado, a página e o limite do outro, e calcula o salto, que é 2. O repository constrói o filtro com o `final` e o `destino`, ordena, salta duas, limita a duas e conta as que cumprem o filtro. No fim, o service junta tudo na forma do contrato.
+
 3. Se alguma linha não conferir, descobre em que camada está a causa, corrige-a e volta a fazer o pedido dessa linha. Cada parte da resposta vem de uma camada:
 
    | O que está errado | Onde procurar |
@@ -605,8 +628,6 @@ Reconstróis a base de teste e verificas cada linha da lista nova no contrato co
 ### Paragem 7
 
 A lista dá as quinze respostas da tabela, com os códigos 200 e 400, e o jogo continua a jogar-se como no passo 5.
-
-Pensa antes de continuares: o pedido 7 tem os quatro parâmetros. Por que ordem trabalham as camadas para lhe responder? A resposta: o controller lê e verifica os quatro. O service separa os filtros da página e calcula o salto, que é 2. O repository constrói o filtro com o `final` e o `destino`, ordena, salta duas, limita a duas e conta as que cumprem o filtro. O service junta tudo na forma do contrato.
 
 ## Fase 8: Um commit guarda uma fotografia do projeto
 
@@ -632,13 +653,11 @@ Confirmas que a cadeia de ligação não está em nenhum ficheiro que vai para o
 
    O que deves ver: no topo do `git log`, o commit do passo 6, e por baixo os dos passos anteriores. Se o Git pedir o teu nome, com `Please tell me who you are` ou `Your name and email address were configured automatically`, segue [este problema](#please-tell-me-who-you-are-ou-your-name-and-email-address-were-configured-automatically).
 
-4. No primeiro terminal, Ctrl+C para o jogo. O que deves ver: o terminal fica outra vez à espera de comandos, e o browser já não chega a `http://localhost:3000/`.
+4. No primeiro terminal, faz Ctrl+C, e o jogo para. O que deves ver: o terminal fica outra vez à espera de comandos, e o browser já não chega a `http://localhost:3000/`.
 
 ### Paragem 8
 
 O passo 6 está guardado no Git, o jogo está parado, e o teu projeto está igual à pasta [fechado-na-escola-passo-06](../../exemplos/acesso-a-dados/fechado-na-escola-passo-06/README.md), o ponto de partida do passo 7. O [passo 7](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/laboratorios/06-cookies-e-sessoes-laboratorio.md) faz-se em Sistemas de Informação, e continua este projeto. Não há envio: o professor vê o passo 6 na sala, no teu projeto, no commit e nas respostas da tabela da fase 7.
-
-Pensa antes de continuares: o índice único faz a base recusar uma segunda cena com o mesmo código. O service já recusava, com o 409. Para que serve a base recusar também? A resposta: o service verifica e só depois insere, e entre as duas coisas passa um instante. Dois pedidos ao mesmo tempo podiam passar os dois pela verificação. Com o índice, a base recusa o segundo, aconteça o que acontecer no service.
 
 ## Se alguma coisa falhar
 
