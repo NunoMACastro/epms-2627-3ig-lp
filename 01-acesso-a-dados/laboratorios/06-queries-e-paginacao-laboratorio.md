@@ -38,7 +38,7 @@ fechado-na-escola/
 - O projeto do passo 5, com o seu commit. Se não o tiveres, copia a pasta `fechado-na-escola-passo-05` dos exemplos de Sistemas de Informação ([no GitHub](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/exemplos/aplicacoes-em-browser/fechado-na-escola-passo-05/README.md)) para a tua pasta de trabalho, sem o `README.md`. Faz nela o "Como correr" até ao `.env`, sem ligar o jogo. Depois guarda-a no Git: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 5"`.
 - O Node.js 22 ou mais recente: o `node --version` diz qual tens.
 - Internet e o teu cluster do Atlas, onde está a base de teste do jogo.
-- O browser, com as ferramentas de programador no separador "Rede" (F12; no Mac, Cmd+Option+I).
+- O browser, com as ferramentas de programador no separador "Rede".
 
 ## Preparar o projeto
 
@@ -661,7 +661,7 @@ O passo 6 está guardado no Git, o jogo está parado, e o teu projeto está igua
 
 ## Se alguma coisa falhar
 
-1. Os comandos correm na pasta do jogo? É a pasta onde está o `package.json`. O `pwd` diz em que pasta está o terminal (no Windows, na linha de comandos clássica, é o `cd` sem mais nada).
+1. Os comandos correm na pasta do jogo, onde está o `package.json`? O [laboratório do passo 1](03-arquitetura-e-setup-node-laboratorio.md#se-alguma-coisa-falhar) diz como se vê, e a [fase 3](03-arquitetura-e-setup-node-laboratorio.md#fase-3-a-api-responde-com-dados-e-não-com-páginas) dele, como se abre o separador "Rede".
 2. O jogo voltou a arrancar? Sempre que guardas um `.js` que o jogo usa, o primeiro terminal reinicia o jogo e escreve outra vez `Fechado na escola em http://localhost:3000`. Se escrever um erro, segue [O jogo reinicia e para](#o-jogo-reinicia-e-para-com-failed-running-srcserverjs).
 3. O browser mostra `{"erro":"Erro interno do servidor"}`? A causa está no primeiro terminal, na linha que começa por `Erro interno:`. Procura-a nos títulos abaixo.
 4. O teu código está igual ao do laboratório? No fim, os teus ficheiros ficam como os da pasta [fechado-na-escola-passo-06](../../exemplos/acesso-a-dados/fechado-na-escola-passo-06/README.md), nos exemplos. A meio, compara função a função com os blocos da última fase que fizeste.
