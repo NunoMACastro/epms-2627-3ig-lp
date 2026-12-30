@@ -311,7 +311,7 @@ parque-api/
         └── atracoes.rotas.js           que pedido vai para que função
 ```
 
-No parque, as atrações ainda não vêm de uma base de dados. São **dados temporários**: um array num ficheiro, que ocupa por agora o lugar do repository. Quando os dados estão numa base, a camada de baixo é o repository, com as consultas do Mongoose, e liga-se às outras da mesma maneira. É o caso das cenas do jogo Fechado na escola, no [laboratório deste tema](laboratorios/04-api-express-e-contratos-laboratorio.md).
+No parque, as atrações ainda não vêm de uma base de dados. São **dados temporários**: um array num ficheiro, que ocupa por agora o lugar do repository. Quando os dados estão numa base, a camada de baixo é o repository, com as consultas do Mongoose, e liga-se às outras com os mesmos `import`. O que muda dentro das funções está em [Com uma base de dados, cada camada espera pela de baixo](#com-uma-base-de-dados-cada-camada-espera-pela-de-baixo). É o caso das cenas do jogo Fechado na escola, no [laboratório deste tema](laboratorios/04-api-express-e-contratos-laboratorio.md).
 
 Num projeto com `"type": "module"`, cada ficheiro `.js` é um módulo. O que lá se declara fica fechado lá dentro, e outro ficheiro só o usa se ele tiver `export` e se o outro o pedir com `import`. Já o fizeste no 11.º ano. A novidade é que os ficheiros estão em pastas diferentes, e cada camada importa só a de baixo:
 
@@ -563,6 +563,40 @@ Com o router montado, um pedido começado por `/api/atracoes` procura-se no rout
 | `/api/atracoes/2` | `/2` | `"/:id"`, com o `id` `"2"` | `obter` |
 | `/api/atracoes/2/preco` | `/2/preco` | nenhuma | nenhuma: o router passa o pedido à frente |
 
+### Com uma base de dados, cada camada espera pela de baixo
+
+Um array em memória responde logo. Uma base de dados demora, e as funções do Mongoose devolvem uma promessa, como o `fetch`. Por isso, quando o repository ocupa o lugar dos dados temporários, as funções das três camadas passam a ser `async`, e cada chamada à camada de baixo leva um `await`. No jogo Fechado na escola, o pedido de uma cena fica assim, do repository ao controller:
+
+```js
+// Em src/repositories/cenas.repository.js: pergunta à base e espera pela resposta.
+export async function procurarPorCodigo(codigo) {
+  const encontradas = await Cena.find({ codigo: codigo });
+  if (encontradas.length === 0) {
+    return null;
+  }
+  return encontradas[0];
+}
+
+// Em src/services/cenas.service.js: espera pelo repository.
+export async function obterCena(codigo) {
+  const cena = await procurarPorCodigo(codigo);
+  return cena;
+}
+
+// Em src/controllers/cenas.controller.js: espera pelo service e escolhe a resposta.
+export async function obter(req, res) {
+  const codigo = req.params.codigo;
+  const cena = await obterCena(codigo);
+  if (cena === null) {
+    res.status(404).json({ erro: `Não existe a cena ${codigo}` });
+    return;
+  }
+  res.json(cena);
+}
+```
+
+O erro típico é esquecer um `await`. Se faltar no controller, a `cena` guarda a promessa, e não a cena. A promessa não é `null`, e o 404 nunca acontece: a API responde 200, com `{}`, até a uma cena que não existe. O terminal não mostra erro nenhum. Quando uma resposta 200 vier como `{}`, ou vazia, procura o `await` que falta.
+
 ### As camadas e o nome MVC
 
 Em projetos de outras pessoas, vais encontrar a sigla **MVC**, de Model, View e Controller (modelo, vista e controlador). É uma forma de organizar uma aplicação em três papéis. O jogo Fechado na escola tem os três desde o passo 3, com as páginas feitas em Sistemas de Informação. Rever: [O Express procura os modelos na pasta views](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/04-ejs-e-reutilizacao-no-servidor.md#o-express-procura-os-modelos-na-pasta-views).
@@ -615,7 +649,7 @@ As mensagens são para quem usa a aplicação, ou para quem programa o cliente. 
 
 Há uma resposta que a API ainda não escreve: a de um caminho que não existe, como `/api/atracao`, sem o `s`. Nenhuma rota lhe corresponde, e o Express responde sozinho, com o código 404 e uma página HTML com o texto `Cannot GET /api/atracao` (não é possível obter). O código está certo, mas o corpo não é JSON e não tem `erro`. No componente React acima, um endereço mal escrito fazia falhar o `await resposta.json()`. O corpo começa por `<!DOCTYPE html>`, que não é JSON, e o JavaScript dá um erro, `SyntaxError`, antes de chegar ao `if`.
 
-A solução é o middleware final de Sistemas de Informação, agora a responder em JSON. É uma função registada com `app.use`, sem caminho, no fim da fila, e por isso só lhe chegam os pedidos a que nenhuma rota respondeu. Rever: [O middleware final](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/03-http-rotas-e-middleware.md#o-middleware-final). Entra a seguir ao `app.use` das rotas, e com ele o `server.js` fica igual ao do [exemplo publicado](../exemplos/acesso-a-dados/parque-api-com-camadas/README.md):
+A solução é o middleware final de Sistemas de Informação, agora a responder em JSON. É uma função registada com `app.use`, sem caminho, depois de todas as rotas, e por isso só lhe chegam os pedidos a que nenhuma respondeu. Rever: [O middleware final](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/03-http-rotas-e-middleware.md#o-middleware-final). Entra a seguir ao `app.use` das rotas, e com ele o `server.js` fica igual ao do [exemplo publicado](../exemplos/acesso-a-dados/parque-api-com-camadas/README.md):
 
 ```js
 // Todos os pedidos começados por /api/atracoes seguem para o router das atrações.
@@ -674,7 +708,7 @@ A decisão deste passo é que campos leva uma atração, e o critério é o que 
 
 O `src/server.js` do esqueleto ganha o que mostra [O que chega no pedido verifica-se à entrada](#o-que-chega-no-pedido-verifica-se-à-entrada). As atrações e a `paraInteiro` ficam a seguir a `const app = express();`, e as três rotas do contrato entre a rota de estado e o `app.listen`.
 
-Confirma que os nomes, as categorias, as filas, os lugares e os preços são os do Atlas. Assim, os resultados não mudam quando as atrações vierem de lá. Depois, com a API ligada (`npm run dev`), faz no browser os pedidos que cobrem cada rota e cada código, com o separador Rede aberto. Antes de cada pedido, prevê o código e a resposta, com o contrato ao lado:
+As atrações são as oito que inseriste no Atlas, com os mesmos nomes, categorias, filas, lugares e preços. O Tornado, que juntaste no fim do laboratório do tema 02, fica de fora. Depois, com a API ligada (`npm run dev`), faz no browser os pedidos que cobrem cada rota e cada código, com o separador Rede aberto. Antes de cada pedido, prevê o código e a resposta, com o contrato ao lado:
 
 | Pedido | Código | Resposta |
 | --- | --- | --- |

@@ -43,7 +43,7 @@ fechado-na-escola/
 - O projeto do passo 1, com o commit desse passo. Se não o tiveres, copia a pasta [fechado-na-escola-passo-01](../../exemplos/acesso-a-dados/fechado-na-escola-passo-01/README.md) dos exemplos, sem o `README.md`. Faz o `npm install` e o `.env` do "Como correr" dela, sem ligar o jogo. Depois guarda-a no Git como no passo 1: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 1"`.
 - O Node.js 22 ou mais recente: confirma com `node --version`.
 - O teu cluster do Atlas e internet: o jogo só arranca ligado à base de dados.
-- O browser, com o separador "Rede" (ou "Network") das ferramentas de programador (F12; no Mac, Cmd+Option+I).
+- O browser, com as ferramentas de programador.
 
 ## Preparar o projeto
 
@@ -65,7 +65,7 @@ fechado-na-escola/
 
 3. Abre um segundo terminal, para os comandos, também na pasta do jogo.
 
-4. No browser, abre as ferramentas de programador no separador "Rede" ("Network", com o browser em inglês) e confirma que "Disable cache" (desativar a cache) está marcado, como no passo 1. É neste separador que vês o código de estado de cada resposta. Sem a cache desativada, um pedido que já fizeste pode voltar com o código 304, e não com o 200 que as tabelas dizem.
+4. No browser, abre o separador "Rede", com "Disable cache" marcado, como na [fase 3](03-arquitetura-e-setup-node-laboratorio.md#fase-3-a-api-responde-com-dados-e-não-com-páginas) do passo 1. É nele que vês o código de estado de cada resposta.
 
 Se continuas o laboratório numa aula seguinte, repete estes quatro passos e retoma na fase em que paraste.
 
@@ -863,9 +863,9 @@ Verificas a API em camadas contra o contrato, com os doze pedidos da fase 3 e ma
 
 2. Se alguma linha não conferir, o erro está no código ou no contrato: descobre qual, corrige-o e volta a fazer o pedido dessa linha. Um 400 que mudou procura-se primeiro no controller, uma escolha que leva à cena errada, no service, e uma cena que não aparece, no repository.
 
-3. Agora joga, só com o número das escolhas, como quem as vê numa página. Começa em `/api/cenas/inicio`, lê o texto e as escolhas, e faz a que quiseres com `/api/cenas/inicio/escolhas/1` ou `/api/cenas/inicio/escolhas/2`. Em cada cena seguinte, faz o mesmo, com o código dela no lugar de `inicio`, até chegares a uma cena com `"final":true`. Consegues sair da escola sem seres apanhado?
+3. Agora joga, só com o número das escolhas, como quem as vê numa página. Começa em `/api/cenas/inicio`, lê o texto e as escolhas, e faz a que quiseres com `/api/cenas/inicio/escolhas/1` ou `/api/cenas/inicio/escolhas/2`. Em cada cena seguinte, faz o mesmo, com o código dela no lugar de `inicio`, até chegares a uma cena com `"final":true`.
 
-   A resposta: há uma saída, a cena `fim-telhado`, "Cá fora!". As outras três cenas finais acabam com o alarme, com a ronda das 23h ou fechado no ginásio.
+   O que deves ver: a partida acaba numa das quatro cenas finais. Só na `fim-telhado`, "Cá fora!", sais da escola sem seres apanhado. As outras três acabam com o alarme, com a ronda das 23h ou fechado no ginásio. Se foi uma dessas, joga outra vez.
 
 ### Paragem 9
 
@@ -895,11 +895,11 @@ O passo 2 está guardado no Git, o jogo está parado, e o código do teu projeto
 
 ## Se alguma coisa falhar
 
-1. Estás na pasta certa? Os comandos correm-se na pasta do jogo, onde está o `package.json`. O `pwd` mostra a pasta atual (no Windows, na linha de comandos clássica, `cd`, sem mais nada).
+1. O terminal está na pasta do jogo, onde está o `package.json`? Se não te lembras de como se vê, está em [Se alguma coisa falhar](03-arquitetura-e-setup-node-laboratorio.md#se-alguma-coisa-falhar), no laboratório do passo 1.
 2. Guardaste o ficheiro? Vê [O jogo não reinicia depois de guardar](#o-jogo-não-reinicia-depois-de-guardar).
 3. O jogo arrancou? Depois de guardares, o primeiro terminal tem de voltar a mostrar `Fechado na escola em http://localhost:3000`. Se mostrar um erro, vê [O jogo reinicia e para](#o-jogo-reinicia-e-para-com-failed-running-srcserverjs).
 4. A resposta não é a que o contrato diz? Procura a diferença na camada que decide essa parte da resposta, como no passo 2 da [fase 9](#fase-9-cada-linha-do-contrato-verifica-se-com-um-pedido).
-5. Um pedido que já tinha dado 200 aparece com 304? Marca "Disable cache" no separador "Rede", como no passo 4 de [Preparar o projeto](#preparar-o-projeto).
+5. Um pedido que já tinha dado 200 aparece com 304? Marca "Disable cache" no separador "Rede", como na [fase 3](03-arquitetura-e-setup-node-laboratorio.md#fase-3-a-api-responde-com-dados-e-não-com-páginas) do passo 1.
 6. O teu ficheiro está igual ao do laboratório? A pasta [fechado-na-escola-passo-02](../../exemplos/acesso-a-dados/fechado-na-escola-passo-02/README.md), nos exemplos, tem os ficheiros como ficam no fim da fase 7: compara com ela o ficheiro que falha. O `server.js` muda em cada fase, e só fica igual ao dela no fim da fase 7. O contrato dela tem, a mais, a imagem do cabeçalho e a do rodapé dos documentos dos exemplos.
 
 ### O seed ou o jogo não chegam à base de dados

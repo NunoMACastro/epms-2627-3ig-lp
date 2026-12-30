@@ -11,8 +11,9 @@ const PEDIDOS = {
   7: ["/api/equipa", "/equipas", "/api/equipas/3/jogadores", "/api/estado", "/api/equipas/3"],
   8: ["/api/jogos", "/api/jogos?jornada=1", "/api/jogos?jornada=7", "/api/jogos?jornada=0", "/api/jogos?jornada=", "/api/jogos?jornada=1.5", "/api/jogos?jornada=2x", "/api/equipas"],
   9: ["/api/jogos?golos=3", "/api/jogos?golos=4", "/api/jogos?golos=5", "/api/jogos?golos=0", "/api/jogos?golos=", "/api/jogos?golos=-1", "/api/jogos?golos=2.5", "/api/jogos?equipa=3", "/api/jogos?equipa=3&jornada=2", "/api/jogos?equipa=1&golos=4", "/api/jogos?jornada=2&golos=4", "/api/jogos?equipa=9", "/api/jogos?equipa=0", "/api/jogos?equipa=", "/api/jogos?equipa=x"],
-  11: ["/api/jogos/empates", "/api/jogos/3", "/api/jogos/99", "/api/jogos/0", "/api/jogos/1.5", "/api/jogos/abc", "/api/jogos/empate"],
-  12: ["/api/equipas/1/pontos", "/api/equipas/2/pontos", "/api/equipas/3/pontos", "/api/equipas/4/pontos", "/api/equipas/9/pontos", "/api/equipas/0/pontos", "/api/equipas/x/pontos", "/api/equipas/3"],
+  11: ["/api/equipas/cores", "/api/equipas/3", "/api/equipas/x"],
+  12: ["/api/jogos/empates", "/api/jogos/3", "/api/jogos/99", "/api/jogos/0", "/api/jogos/1.5", "/api/jogos/abc", "/api/jogos/empate"],
+  13: ["/api/equipas/1/pontos", "/api/equipas/2/pontos", "/api/equipas/3/pontos", "/api/equipas/4/pontos", "/api/equipas/9/pontos", "/api/equipas/0/pontos", "/api/equipas/1.5/pontos", "/api/equipas/x/pontos", "/api/equipas/3"],
 };
 
 const lista = PEDIDOS[process.argv[2]];

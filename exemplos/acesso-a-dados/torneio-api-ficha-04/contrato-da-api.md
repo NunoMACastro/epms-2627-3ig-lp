@@ -34,6 +34,14 @@ Lista as equipas. Sem parâmetros.
 | --- | --- | --- |
 | 200 | sempre | lista de equipas |
 
+## GET /api/equipas/cores
+
+Lista as cores das camisolas, pela ordem das equipas. Sem parâmetros.
+
+| Código | Quando | Corpo |
+| --- | --- | --- |
+| 200 | sempre | lista de textos, como `["azul", "vermelho"]` |
+
 ## GET /api/jogos
 
 Lista os jogos.

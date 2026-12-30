@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: API Express e contratos
 
-Acabas o contrato da API do torneio de futsal da escola e escreves as camadas que o cumprem, um pedido de cada vez. São doze exercícios obrigatórios, para fazer por ordem, e dois desafios. Trabalhas numa cópia da pasta [torneio-api-ficha-04](../../exemplos/acesso-a-dados/torneio-api-ficha-04/README.md), dos exemplos, e as respostas escritas ficam num `respostas-04.md`, dentro dela. Para rever: o [guia do tema](../04-api-express-e-contratos.md) e o [laboratório](../laboratorios/04-api-express-e-contratos-laboratorio.md).
+Acabas o contrato da API do torneio de futsal da escola e escreves as camadas que o cumprem, um pedido de cada vez. São treze exercícios obrigatórios, para fazer por ordem, e dois desafios. Trabalhas numa cópia da pasta [torneio-api-ficha-04](../../exemplos/acesso-a-dados/torneio-api-ficha-04/README.md), dos exemplos, e as respostas escritas ficam num `respostas-04.md`, dentro dela. Para rever: o [guia do tema](../04-api-express-e-contratos.md) e o [laboratório](../laboratorios/04-api-express-e-contratos-laboratorio.md).
 
 ## O cenário
 
@@ -188,11 +188,27 @@ Escolhe um pedido que respondeu mal e segue-o de cabeça, linha a linha, desde a
 
 </details>
 
-### Exercício 11: os empates e um jogo
+### Exercício 11: as cores das equipas
+
+Acrescenta à API o pedido `GET /api/equipas/cores`, que já está no contrato e dá as cores das camisolas.
+
+Com `node pedidos.js 11`:
+
+| Pedido | Resposta |
+| --- | --- |
+| `/api/equipas/cores` | 200, com `["azul","vermelho","verde","amarelo"]` |
+| `/api/equipas/3` | 200, com a equipa 10.º DS, como antes |
+| `/api/equipas/x` | 400, como antes |
+
+Muda a cor de uma equipa, nos dados, e pede outra vez as cores: a resposta também muda. No fim, repõe a cor.
+
+Rever: [As rotas ficam num router, que o `server.js` monta](../04-api-express-e-contratos.md#as-rotas-ficam-num-router-que-o-serverjs-monta).
+
+### Exercício 12: os empates e um jogo
 
 Faltam dois pedidos do contrato: `GET /api/jogos/empates` e `GET /api/jogos/:id`. Acrescenta-os.
 
-Com `node pedidos.js 11`:
+Com `node pedidos.js 12`:
 
 | Pedido | Resposta |
 | --- | --- |
@@ -206,11 +222,11 @@ Porque é que o último pedido dá 400, e não o 404 de um caminho que não exis
 
 Rever: [As rotas ficam num router, que o `server.js` monta](../04-api-express-e-contratos.md#as-rotas-ficam-num-router-que-o-serverjs-monta).
 
-### Exercício 12: os pontos de uma equipa
+### Exercício 13: os pontos de uma equipa
 
 A comissão do torneio quer saber os pontos de cada equipa. Uma vitória vale 3 pontos, um empate 1 e uma derrota 0. Acrescenta o pedido `GET /api/equipas/:id/pontos`, primeiro ao contrato e depois à API. A forma do JSON da resposta é decisão tua, e o contrato di-la.
 
-Com `node pedidos.js 12`:
+Com `node pedidos.js 13`:
 
 | Pedido | Resposta |
 | --- | --- |
@@ -219,8 +235,8 @@ Com `node pedidos.js 12`:
 | `/api/equipas/3/pontos` | 200, com 4 pontos |
 | `/api/equipas/4/pontos` | 200, com 1 ponto |
 | `/api/equipas/9/pontos` | 404 |
-| `/api/equipas/0/pontos` e `/api/equipas/x/pontos` | 400 |
-| `/api/equipas/3` | 200, como antes |
+| `/api/equipas/0/pontos`, `/api/equipas/1.5/pontos` e `/api/equipas/x/pontos` | 400 |
+| `/api/equipas/3` | 200, só com o `id`, o `nome` e a `cor`, como antes |
 
 Muda depois o resultado do jogo 3, nos dados, para 1 a 1. Prevê os pontos de cada equipa, faz os pedidos outra vez e confere. No fim, repõe o 0 a 1.
 
@@ -258,9 +274,9 @@ Para saber mais: [o método `sort`, com uma função que compara dois elementos,
 
 ## Critérios de conclusão
 
-- Os exercícios 1, 5 e 11 estão respondidos no `respostas-04.md`.
+- Os exercícios 1, 5 e 12 estão respondidos no `respostas-04.md`.
 - O `contrato-da-api.md` tem a forma de uma equipa, os pedidos de uma equipa e dos pontos, o filtro `equipa` e a resposta à equipa 9, justificada.
-- Os pedidos dos exercícios 5 a 9, 11 e 12 dão o que dizem as tabelas e o contrato, sem nenhum erro no terminal da API.
+- Os pedidos dos exercícios 5 a 9 e 11 a 13 dão o que dizem as tabelas e o contrato, sem nenhum erro no terminal da API.
 - O service não usa `req` nem `res`, e o controller não usa os dados diretamente nem passa ao service o `req.query` inteiro.
 - O `exercicio-10.js` dá as sete respostas certas e acaba com as três linhas sobre um erro.
 - Entregas a pasta, sem a `node_modules`.
