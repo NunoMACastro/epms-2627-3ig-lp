@@ -139,18 +139,18 @@ Fazes as consultas 1 a 5, cada uma com um filtro, o documento que diz que atraç
 2. Consulta 1, uma igualdade: as atrações de uma categoria. Escreve este filtro no campo "Filter" e carrega em "Find":
 
    ```js
-   { categoria: "Radical" }
+   { categoria: "Terror" }
    ```
 
-   O que deves ver: três documentos, a Montanha-russa Vertigem, a Torre de queda e o Barco pirata. O filtro pede os documentos cujo campo `categoria` é igual a `Radical`, escrito exatamente assim.
+   O que deves ver: dois documentos, a Casa assombrada e a Mina abandonada. O filtro pede os documentos cujo campo `categoria` é igual a `Terror`, escrito exatamente assim.
 
-3. Provoca um engano de propósito: escreve `radical` com minúscula, e executa outra vez.
+3. Provoca um engano de propósito: escreve `terror` com minúscula, e executa outra vez.
 
    ```js
-   { categoria: "radical" }
+   { categoria: "terror" }
    ```
 
-   O que deves ver: nenhum documento, e nenhuma mensagem de erro. O texto `radical`, com minúscula, é outro texto, e nenhuma atração o tem. Não encontrar nada não é um erro: é uma resposta vazia. Quando uma consulta voltar vazia, vê [Se alguma coisa falhar](#uma-consulta-não-devolve-nada-e-não-dá-erro).
+   O que deves ver: nenhum documento, e nenhuma mensagem de erro. O texto `terror`, com minúscula, é outro texto, e nenhuma atração o tem. Não encontrar nada não é um erro: é uma resposta vazia. Quando uma consulta voltar vazia, vê [Se alguma coisa falhar](#uma-consulta-não-devolve-nada-e-não-dá-erro).
 
 4. Consulta 2, um operador: as atrações com mais de 10 pessoas na fila. "Maior do que" pede um operador, uma palavra começada por `$`, escrita como um documento dentro do filtro. O `$gt` vem do inglês *greater than*, maior do que. Executa:
 
@@ -160,37 +160,37 @@ Fazes as consultas 1 a 5, cada uma com um filtro, o documento que diz que atraç
 
    O que deves ver: quatro documentos, a Montanha-russa Vertigem (30), o Carrossel (12), o Barco pirata (18) e o Comboio panorâmico (22). Rever: [Um operador compara um campo com um valor](../02-modelo-documental-e-consultas-no-atlas.md#um-operador-compara-um-campo-com-um-valor).
 
-5. Consulta 3, duas condições: as atrações calmas com mais de 10 pessoas na fila. Quando o filtro tem dois campos, um documento só aparece se cumprir os dois. Executa:
+5. Consulta 3, duas condições: as atrações radicais com mais de 10 pessoas na fila. Quando o filtro tem dois campos, um documento só aparece se cumprir os dois. Executa:
 
    ```js
-   { categoria: "Calma", fila: { $gt: 10 } }
+   { categoria: "Radical", fila: { $gt: 10 } }
    ```
 
-   O que deves ver: dois documentos, o Carrossel (12) e o Comboio panorâmico (22). A Roda gigante é calma, mas tem só 4 pessoas na fila, e por isso fica de fora. Se previste cinco atrações, leste o filtro como "ou": todas as calmas e mais todas as que têm mais de 10 pessoas. Rever: [Todas as condições de um filtro têm de se cumprir](../02-modelo-documental-e-consultas-no-atlas.md#todas-as-condições-de-um-filtro-têm-de-se-cumprir).
+   O que deves ver: dois documentos, a Montanha-russa Vertigem (30) e o Barco pirata (18). A Torre de queda é radical, mas não tem ninguém na fila, e por isso fica de fora. Se previste cinco atrações, leste o filtro como "ou": todas as radicais e mais todas as que têm mais de 10 pessoas. Rever: [Todas as condições de um filtro têm de se cumprir](../02-modelo-documental-e-consultas-no-atlas.md#todas-as-condições-de-um-filtro-têm-de-se-cumprir).
 
-6. Consulta 4, um intervalo: as atrações que custam entre 2,00 € e 3,00 €, com as duas fronteiras incluídas. Em cêntimos, são 200 e 300. O `$gte` quer dizer maior ou igual, e o `$lte` menor ou igual, e os dois operadores no mesmo campo têm de se cumprir ao mesmo tempo. Executa:
+6. Consulta 4, um intervalo: as atrações que custam entre 2,50 € e 3,20 €, com as duas fronteiras incluídas. Em cêntimos, são 250 e 320. O `$gte` quer dizer maior ou igual, e o `$lte` menor ou igual, e os dois operadores no mesmo campo têm de se cumprir ao mesmo tempo. Executa:
 
    ```js
-   { precoCentimos: { $gte: 200, $lte: 300 } }
+   { precoCentimos: { $gte: 250, $lte: 320 } }
    ```
 
-   O que deves ver: quatro documentos, a Roda gigante (250), o Barco pirata (300), o Comboio panorâmico (200) e a Mina abandonada (280). Troca agora o `$gte` por `$gt` e o `$lte` por `$lt`, e executa outra vez. Ficam só a Roda gigante e a Mina abandonada. O Comboio e o Barco custam exatamente os valores da fronteira, e o `$gt` e o `$lt` deixam-nos de fora. A pergunta inclui as fronteiras, e por isso pede o `$gte` e o `$lte`.
+   O que deves ver: quatro documentos, a Roda gigante (250), o Barco pirata (300), a Casa assombrada (320) e a Mina abandonada (280). Troca agora o `$gte` por `$gt` e o `$lte` por `$lt`, e executa outra vez. Ficam só o Barco pirata e a Mina abandonada. A Roda e a Casa custam exatamente os valores da fronteira, e o `$gt` e o `$lt` deixam-nas de fora. A pergunta inclui as fronteiras, e por isso pede o `$gte` e o `$lte`.
 
-7. Consulta 5, um campo de um documento embutido: as atrações da zona C. A zona está dentro da `localizacao`, o documento embutido de cada atração. Para lá chegar, juntas o nome dos dois campos com um ponto, e o nome fica entre aspas. Executa:
+7. Consulta 5, um campo de um documento embutido: as atrações da zona B. A zona está dentro da `localizacao`, o documento embutido de cada atração. Para lá chegar, juntas o nome dos dois campos com um ponto, e o nome fica entre aspas. Executa:
 
    ```js
-   { "localizacao.zona": "C" }
+   { "localizacao.zona": "B" }
    ```
 
-   O que deves ver: dois documentos, a Casa assombrada e a Mina abandonada. Rever: [Um campo embutido escreve-se com um ponto](../02-modelo-documental-e-consultas-no-atlas.md#um-campo-embutido-escreve-se-com-um-ponto).
+   O que deves ver: três documentos, o Carrossel, a Roda gigante e o Comboio panorâmico. Rever: [Um campo embutido escreve-se com um ponto](../02-modelo-documental-e-consultas-no-atlas.md#um-campo-embutido-escreve-se-com-um-ponto).
 
-8. Provoca um engano de propósito, para o reconheceres quando te acontecer: tira as aspas e escreve `{ localizacao.zona: "C" }`. O que deves ver: a barra de consulta não aceita o filtro. O filtro escreve-se como um objeto de JavaScript, e aí um nome com um ponto no meio só é válido entre aspas.
+8. Provoca um engano de propósito, para o reconheceres quando te acontecer: tira as aspas e escreve `{ localizacao.zona: "B" }`. O que deves ver: a barra de consulta não aceita o filtro. O filtro escreve-se como um objeto de JavaScript, e aí um nome com um ponto no meio só é válido entre aspas.
 
-9. Provoca outro engano: tira o nome do documento embutido e escreve `{ zona: "C" }`. O que deves ver: a lista vazia, sem erro. As atrações só têm a zona dentro da `localizacao`, e nenhuma tem um campo `zona` cá fora.
+9. Provoca outro engano: tira o nome do documento embutido e escreve `{ zona: "B" }`. O que deves ver: a lista vazia, sem erro. As atrações só têm a zona dentro da `localizacao`, e nenhuma tem um campo `zona` cá fora.
 
 ### Paragem 3
 
-As consultas 1 a 5 devolveram, no teu cluster, as atrações que cada passo diz: três, quatro, duas, quatro e duas.
+As consultas 1 a 5 devolveram, no teu cluster, as atrações que cada passo diz: duas, quatro, duas, quatro e três.
 
 ## Fase 4: A projeção escolhe os campos
 
@@ -198,49 +198,49 @@ Fazes a consulta 6, com o filtro da consulta 2 e uma projeção, que diz que cam
 
 1. Mostra os outros campos da barra de consulta: carrega em "Options" (opções). O que deves ver: mais campos, entre eles "Project", para a projeção, "Sort", para a ordenação, e "Limit", para o limite. No Atlas, "Project" quer dizer duas coisas: no menu lateral é o projeto, e aqui é a projeção.
 
-2. Consulta 6: escreve no filtro a condição da consulta 2, `{ fila: { $gt: 10 } }`. No campo "Project", escreve esta projeção, que mostra o nome e a fila e esconde o `_id`, que de outro modo aparecia:
+2. Consulta 6: escreve no filtro a condição da consulta 2, `{ fila: { $gt: 10 } }`. No campo "Project", escreve esta projeção, que mostra o nome e os lugares e esconde o `_id`, que de outro modo aparecia:
 
    ```js
-   { nome: 1, fila: 1, _id: 0 }
+   { nome: 1, lugares: 1, _id: 0 }
    ```
 
    Antes de executares, prevê: aparecem os mesmos documentos da consulta 2, ou outros?
 
-   O que deves ver: os mesmos quatro documentos da consulta 2, cada um só com o nome e a fila, como `{ nome: "Carrossel", fila: 12 }`. A projeção mudou o que se vê de cada documento, e não que documentos aparecem, que é o trabalho do filtro.
+   O que deves ver: os mesmos quatro documentos da consulta 2, cada um só com o nome e os lugares, como `{ nome: "Carrossel", lugares: 40 }`. A projeção mudou o que se vê de cada documento, e não que documentos aparecem, que é o trabalho do filtro.
 
-3. Provoca um erro de propósito: muda a projeção para `{ nome: 1, fila: 0 }` e executa.
+3. Provoca um erro de propósito: muda a projeção para `{ nome: 1, lugares: 0 }` e executa.
 
-   O que deves ver: uma mensagem de erro, como `Cannot do exclusion on field fila in inclusion projection`. Quer dizer "não se pode esconder o campo fila numa projeção de campos a mostrar". Numa projeção, os campos levam todos `1` ou todos `0`, e só o `_id: 0` pode ir com os `1`.
+   O que deves ver: uma mensagem de erro, como `Cannot do exclusion on field lugares in inclusion projection`. Quer dizer "não se pode esconder o campo lugares numa projeção de campos a mostrar". Numa projeção, os campos levam todos `1` ou todos `0`, e só o `_id: 0` pode ir com os `1`.
 
-4. Experimenta uma projeção só com `0`: escreve `{ localizacao: 0 }` e executa. O que deves ver: os mesmos quatro documentos, com todos os campos menos a localização, e com o `_id`. Com `0`, a projeção diz "mostra tudo menos estes". No fim, volta a pôr `{ nome: 1, fila: 1, _id: 0 }` e executa.
+4. Experimenta uma projeção só com `0`: escreve `{ localizacao: 0 }` e executa. O que deves ver: os mesmos quatro documentos, com todos os campos menos a localização, e com o `_id`. Com `0`, a projeção diz "mostra tudo menos estes". No fim, volta a pôr `{ nome: 1, lugares: 1, _id: 0 }` e executa.
 
 ### Paragem 4
 
-A consulta 6 mostra as quatro atrações com mais de 10 pessoas na fila, cada uma só com o nome e a fila.
+A consulta 6 mostra as quatro atrações com mais de 10 pessoas na fila, cada uma só com o nome e os lugares.
 
 ## Fase 5: Ordenar e depois limitar
 
-Fazes a consulta 7, que põe as atrações por ordem de preço e fica só com as três mais caras. A ordenação diz por que ordem aparecem os documentos, e o limite diz quantos aparecem, no máximo. Rever: [Ordenar e depois limitar](../02-modelo-documental-e-consultas-no-atlas.md#ordenar-e-depois-limitar).
+Fazes a consulta 7, que põe as atrações pelo número de lugares e fica só com as três maiores. A ordenação diz por que ordem aparecem os documentos, e o limite diz quantos aparecem, no máximo. Rever: [Ordenar e depois limitar](../02-modelo-documental-e-consultas-no-atlas.md#ordenar-e-depois-limitar).
 
 1. Consulta 7: limpa a consulta com "Reset" e deixa o filtro em branco, que é o mesmo que `{}` e aceita todas as atrações ([o filtro vazio](../02-modelo-documental-e-consultas-no-atlas.md#um-filtro-escolhe-os-documentos)). No campo "Sort", escreve esta ordenação, em que `-1` quer dizer do maior para o menor:
 
    ```js
-   { precoCentimos: -1 }
+   { lugares: -1 }
    ```
 
    No campo "Limit", escreve `3`. Prevê que atrações aparecem, e por que ordem. Depois executa.
 
-   O que deves ver: a Montanha-russa Vertigem (450), a Torre de queda (380) e a Casa assombrada (320), por esta ordem. A ordenação pôs as oito da mais cara para a mais barata, e o limite ficou com as três primeiras.
+   O que deves ver: a Roda gigante (48), o Carrossel (40) e o Barco pirata (36), por esta ordem. A ordenação pôs as oito da que tem mais lugares para a que tem menos, e o limite ficou com as três primeiras.
 
-2. Experimenta a ordem contrária: muda a ordenação para `{ precoCentimos: 1 }` e executa. O que deves ver: o Carrossel (150), o Comboio panorâmico (200) e a Roda gigante (250), as três mais baratas. Com `1`, a ordem é crescente, da mais barata para a mais cara.
+2. Experimenta a ordem contrária: muda a ordenação para `{ lugares: 1 }` e executa. O que deves ver: a Casa assombrada (6), a Mina abandonada (8) e a Torre de queda (12), as três mais pequenas. Com `1`, a ordem é crescente, do número menor para o maior.
 
-3. Apaga a ordenação e deixa só o limite de 3. O que deves ver: três atrações que não foram escolhidas pelo preço, provavelmente as três primeiras que inseriste. Sem ordenação, o MongoDB não garante nenhuma ordem, e o limite fica com três quaisquer.
+3. Apaga a ordenação e deixa só o limite de 3. O que deves ver: três atrações que não foram escolhidas pelos lugares, provavelmente as três primeiras que inseriste. Sem ordenação, o MongoDB não garante nenhuma ordem, e o limite fica com três quaisquer.
 
-4. Junta as três partes: no filtro, `{ categoria: "Radical" }`; na ordenação, `{ precoCentimos: -1 }`; no limite, `2`. O que deves ver: a Montanha-russa Vertigem (450) e a Torre de queda (380). O filtro deixou as três radicais, a ordenação pô-las da mais cara para a mais barata, e o limite ficou com as duas primeiras.
+4. Junta as três partes: no filtro, `{ categoria: "Radical" }`; na ordenação, `{ lugares: -1 }`; no limite, `2`. O que deves ver: o Barco pirata (36) e a Montanha-russa Vertigem (24). O filtro deixou as três radicais, a ordenação pô-las da maior para a mais pequena, e o limite ficou com as duas primeiras.
 
 ### Paragem 5
 
-A ordenação e o limite dão as atrações mais caras, da mais cara para a mais barata, com e sem um filtro.
+A ordenação e o limite dão as atrações com mais lugares, da maior para a mais pequena, com e sem um filtro.
 
 ## Fase 6: A pergunta que a barra de consulta não faz
 

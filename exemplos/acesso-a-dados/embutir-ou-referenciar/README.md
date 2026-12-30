@@ -17,7 +17,7 @@ Seguem os documentos do guia, em versão curta. Os ficheiros 2 e 3 têm outras a
 
 Os ficheiros formam três pares: o 2 e o 3, com o mecânico; o 4 e o 5, com as vendas; o 5 e o 6, com o preço. Em cada par, o primeiro mostra, de propósito, uma escolha que dá problemas, e o segundo mostra a que o evita. Ao leres o primeiro de cada par, faz-lhe as duas perguntas do guia: "que ecrã vai ler estes dados?" e "que dados mudam ao mesmo tempo?". Depois, vê no segundo como se evita o problema.
 
-Os problemas são três. No 2, o mesmo mecânico tem dois canais de rádio diferentes, porque alguém mudou o canal numa atração e esqueceu as outras. No 4, a lista das vendas cresce a cada venda, sem limite, dentro da atração, e um documento não pode passar de 16 MiB. No 5, a venda de outubro só guarda a referência à atração. Quando o preço da montanha-russa sobe em janeiro, a conta dá 2 vezes 500, 1000 cêntimos, e não os 900 que o cliente pagou.
+Os problemas são três. No 2, o mesmo mecânico tem dois canais de rádio diferentes, porque alguém mudou o canal numa atração e esqueceu as outras. No 4, a lista das vendas cresce a cada venda, sem limite, dentro da atração, e um documento não pode passar de 16 MiB. No 5, a venda de outubro só guarda a referência à atração. Quando o preço da montanha-russa sobe em janeiro, a conta dá 2 vezes 500, 1000 cêntimos, e não os 900 que o visitante pagou.
 
 Nos exemplos 3, 5 e 6, os identificadores estão escritos à mão, só para os documentos se poderem referir uns aos outros sem copiares nada. Na tua aplicação, deixas o MongoDB criá-los, como o guia explica.
 

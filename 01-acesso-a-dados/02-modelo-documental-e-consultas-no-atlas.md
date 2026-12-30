@@ -17,13 +17,9 @@ Usa os objetos, os métodos dos arrays e o JSON do 11.º ano, e as tabelas do SQ
 
 ### Uma aplicação guarda os dados numa base de dados
 
-Um array de objetos vive na memória do computador enquanto o programa está a correr. Quando o programa termina, ou o computador se desliga, os dados desaparecem. Num jogo de construir parques de diversões, o parque de ontem tem de lá estar amanhã.
+Num jogo de construir parques de diversões, o parque de ontem tem de lá estar amanhã. Um array em memória perde-se quando o programa termina. Um ficheiro JSON já o guarda, mas estraga-se quando dois jogadores escrevem nele ao mesmo tempo, e obriga a ler tudo para encontrar uma venda no meio de dez mil. Por isso, a aplicação entrega os dados a uma base de dados, como o MariaDB, que usaste com o SQL.
 
-Um ficheiro JSON guarda os dados, e chega para um programa pequeno, usado por uma pessoa. Mas imagina um parque com três jogadores a construir ao mesmo tempo, em três computadores. Se dois programas escreverem no mesmo ficheiro ao mesmo tempo, um apaga o trabalho do outro. Com dez mil vendas de bilhetes, encontrar as de um dia obriga a ler o ficheiro inteiro de cada vez. E se o computador se desligar a meio de uma escrita, o ficheiro pode ficar estragado.
-
-Por isso, a aplicação não guarda os dados ela própria. Pede a um programa especializado que os guarde e que lhe responda ao que precisa de saber, depressa e com muitos utilizadores ao mesmo tempo. É o que faz o MariaDB, com que aprendeste SQL. Um programa destes corre num servidor, um computador sempre ligado que presta um serviço a outros computadores pela rede.
-
-O MariaDB guarda a informação em tabelas. O MongoDB guarda-a em documentos.
+O MariaDB guarda a informação em tabelas. O MongoDB, outra base de dados, guarda-a em documentos.
 
 Este ano vais usar o MongoDB Atlas, que é o MongoDB a funcionar na **nuvem** (em inglês, *cloud*). Quer dizer que corre em servidores de um centro de dados da empresa que o faz, a que chegas pela internet. Crias a base de dados numa página web, e a empresa trata de a manter ligada e protegida.
 
@@ -62,7 +58,7 @@ flowchart TD
     V --> V1["documento: a venda de 1 de outubro"]
 ```
 
-O diagrama mostra a base de dados `parque` com as suas três coleções, e alguns documentos em cada uma. Pensa num arquivo em papel. Cada documento é uma ficha preenchida, cada coleção é a gaveta das fichas do mesmo tipo, e a base de dados é o armário.
+O diagrama mostra a base de dados `parque` com as suas três coleções, e alguns documentos em cada uma.
 
 ### O campo `_id` e o ObjectId
 
@@ -479,7 +475,7 @@ Os valores de `_id` são exemplos para leres o modelo, porque na base de dados v
 
 O total da venda confere: duas vezes 450 cêntimos dá 900, três vezes 150 dá 450, e 900 mais 450 dá 1350 cêntimos, ou seja, 13,50 €.
 
-O total podia ser calculado a partir das linhas sempre que fosse preciso, e mesmo assim ficou guardado. Guardar um valor que se pode calcular traz uma vantagem e uma obrigação. A vantagem é que quem lê a venda tem logo o valor que o cliente pagou. A obrigação é que o valor guardado tem de bater sempre certo com as linhas, senão o documento contradiz-se. Uma venda registada não volta a ser alterada, e a obrigação cumpre-se uma só vez, quando a venda é guardada. É por isso que vale a pena conferir o total, como acabámos de fazer.
+O total podia ser calculado a partir das linhas sempre que fosse preciso, e mesmo assim ficou guardado. Guardar um valor que se pode calcular traz uma vantagem e uma obrigação. A vantagem é que quem lê a venda tem logo o valor que o visitante pagou. A obrigação é que o valor guardado tem de bater sempre certo com as linhas, senão o documento contradiz-se. Uma venda registada não volta a ser alterada, e a obrigação cumpre-se uma só vez, quando a venda é guardada. É por isso que vale a pena conferir o total, como acabámos de fazer.
 
 Agora, a confirmação pergunta a pergunta:
 
