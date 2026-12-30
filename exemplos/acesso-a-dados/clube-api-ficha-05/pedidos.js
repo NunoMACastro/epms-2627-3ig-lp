@@ -72,12 +72,32 @@ const PEDIDOS = {
     ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "A turma do 11.º ano de Informática", dias: 7 }],
     ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: 11, dias: 7 }],
     ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "11.º IG", dias: "7" }],
+    ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "11.º IG", dias: 2.5 }],
+    ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "11.º IG" }],
     ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "11.º IG", dias: 7, titulo: "Outro" }],
     ["POST", "/api/emprestimos", { jogoId: ROCKET_LEAGUE, turma: "11.º IG", dias: 7, nomeAluno: "Exemplo" }],
     ["GET", `/api/jogos/${ROCKET_LEAGUE}`],
     ["POST", "/api/emprestimos", { jogoId: NENHUM, turma: "11.º IG", dias: 7 }],
     ["POST", "/api/emprestimos", { jogoId: "rocket", turma: "11.º IG", dias: 7 }],
     ["POST", "/api/emprestimos", { turma: "11.º IG", dias: 7 }],
+  ],
+  // EMPRESTIMO fica no lugar do _id que a API deu ao empréstimo do primeiro pedido.
+  13: [
+    ["POST", "/api/emprestimos", { jogoId: TETRIS, turma: "10.º DS", dias: 7 }],
+    ["GET", "/api/emprestimos/EMPRESTIMO"],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 14 }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 15 }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 0 }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: "10" }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 2.5 }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 10, turma: "11.º PI" }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", { dias: 10, jogoId: MINECRAFT }],
+    ["PATCH", "/api/emprestimos/EMPRESTIMO", {}],
+    ["GET", "/api/emprestimos/EMPRESTIMO"],
+    ["GET", `/api/emprestimos/${NENHUM}`],
+    ["PATCH", `/api/emprestimos/${NENHUM}`, { dias: 10 }],
+    ["GET", "/api/emprestimos/tetris"],
+    ["PATCH", "/api/emprestimos/tetris", { dias: 10 }],
   ],
   "desafio-1": [
     ["POST", "/api/jogos", { ...FALL_GUYS, titulo: "Tetris" }],
@@ -99,6 +119,7 @@ const PEDIDOS = {
  * @param {string} metodo o método HTTP
  * @param {string} caminho o caminho do pedido
  * @param {unknown} [corpo] o corpo; um texto segue tal como está, e o resto segue em JSON
+ * @returns {Promise<string | undefined>} o _id que veio na resposta, se vier algum
  */
 async function pedir(metodo, caminho, corpo) {
   // Se o controller se esquecer de responder, desiste ao fim de quatro segundos.
@@ -113,6 +134,7 @@ async function pedir(metodo, caminho, corpo) {
     // Uma lista escreve-se com um jogo por linha, para se ler melhor.
     const texto = (await resposta.text()).replaceAll("},{", "},\n        {");
     console.log(`${pedido}\n   ${resposta.status} ${texto}`);
+    return texto.match(/"_id":"(\w+)"/)?.[1];
   } catch (erro) {
     console.log(pedido);
     if (erro.name === "TimeoutError") {
@@ -131,7 +153,14 @@ if (lista === undefined) {
 } else if (escolhido === "desafio-2") {
   await Promise.all(lista.map((pedido) => pedir(...pedido)));
 } else {
-  for (const pedido of lista) {
-    await pedir(...pedido);
+  let emprestimo;
+  for (const [metodo, caminho, corpo] of lista) {
+    const precisa = caminho.includes("EMPRESTIMO");
+    if (precisa && emprestimo === undefined) {
+      console.log("O primeiro pedido não criou o empréstimo, e os outros precisam dele. Se o Tetris já estava emprestado ou foi apagado, guarda um ficheiro da pasta src, para a base voltar ao princípio.");
+      break;
+    }
+    const id = await pedir(metodo, caminho.replace("EMPRESTIMO", emprestimo), corpo);
+    emprestimo ??= id;
   }
 }

@@ -46,7 +46,7 @@ fechado-na-escola/
 - O projeto do passo 3, com o seu commit. Se não o tiveres, copia a pasta `fechado-na-escola-passo-03` dos exemplos de Sistemas de Informação ([no GitHub](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/exemplos/aplicacoes-em-browser/fechado-na-escola-passo-03/README.md)) para a tua pasta de trabalho, sem o `README.md`. Faz nela o `npm install`, o `.env` e o `npm run seed` do "Como correr", sem ligar o jogo. Guarda-a no Git: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 3"`.
 - O Node.js 22 ou mais recente, que confirmas com `node --version`.
 - O teu cluster do Atlas e internet, porque o jogo precisa da base.
-- O browser, com as ferramentas de programador (F12; no Mac, Cmd+Option+I).
+- O browser, com as ferramentas de programador.
 
 ## Preparar o projeto
 
@@ -61,7 +61,7 @@ fechado-na-escola/
 
 2. Abre um segundo terminal. O primeiro vai ter o jogo ligado, a partir da fase 2, e o segundo fica para os comandos.
 
-3. No browser, abre as ferramentas de programador no separador "Rede" ("Network") e confirma que "Disable cache" (desativar a cache) está marcado, como nos passos 2 e 3.
+3. No browser, abre o separador "Rede", com "Disable cache" marcado, como nos passos 2 e 3.
 
 Se continuas o laboratório numa aula seguinte, abre a pasta e os dois terminais. Se já passaste a fase 2, liga o jogo com `npm run dev` no primeiro. Se já passaste a fase 3, abre `http://localhost:3000/api/estado` e cola na consola o bloco do passo 2 da [fase 8](#fase-8-cada-linha-do-contrato-verifica-se-com-um-pedido). Depois, retoma na fase em que paraste.
 
@@ -158,7 +158,7 @@ O contrato tem os sete pedidos da API, os quatro que já tinha e os três novos,
 
 O jogo passa para uma base de teste, a `fechado-na-escola-teste`, onde vais criar, alterar e apagar cenas à vontade, porque o seed a reconstrói. O seed ganha uma verificação: só corre numa base acabada em `-teste`. Rever: [A base de teste reconstrói-se com o seed](../05-ligacao-segura-crud-e-regras-de-dominio.md#a-base-de-teste-reconstrói-se-com-o-seed).
 
-1. Em `src/seed.js`, substitui o bloco `try { ... } catch` por este, que verifica o nome da base antes de apagar:
+1. Em `src/seed.js`, substitui as linhas da `try {` à `} catch (erro) {`, com as duas incluídas, por estas, que verificam o nome da base antes de apagar:
 
    ```js
    try {
@@ -179,14 +179,7 @@ O jogo passa para uma base de teste, a `fechado-na-escola-teste`, onde vais cria
    } catch (erro) {
    ```
 
-   O resto do ficheiro fica como estava: as cenas por cima, e o `console.error` do `catch` e o `disconnect` por baixo. Muda também as quatro linhas de comentário do início do ficheiro, que passam a dizer o que ele faz agora:
-
-   ```js
-   // src/seed.js: reconstrói a base de teste do jogo com as cenas da história.
-   // Corre-se à parte, com npm run seed. Apaga primeiro as cenas que lá
-   // estiverem, por isso pode correr-se as vezes que for preciso: depois de cada
-   // experiência, a base volta a ficar como estava no início.
-   ```
+   O resto do ficheiro fica como estava: as cenas por cima, e o `console.error` do `catch` e o `disconnect` por baixo.
 
 2. O teu `.env` ainda diz `DB_NAME=fechado-na-escola`. Prevê o que o seed escreve agora. Depois, no primeiro terminal, corre:
 
@@ -656,13 +649,6 @@ Provocas dois erros, um corpo que não é JSON e uma falha dentro do servidor, e
 
    Fica depois de todas as rotas e do middleware final. O `next` não é usado, mas tem de estar na lista.
 
-   No comentário do início do ficheiro, troca a última linha, `// e só depois à porta. As regras e as consultas estão nas camadas.`, por estas duas:
-
-   ```js
-   // e só depois à porta. As regras e as consultas estão nas camadas, e os erros
-   // dos pedidos à API acabam no middleware de erros, no fim deste ficheiro.
-   ```
-
 4. Guarda e repete, na consola, o pedido da lista. O que deves ver: `500 {"erro":"Erro interno do servidor"}`. No primeiro terminal, `Erro interno: Cena.fnd is not a function`. A causa continua a ser o nome mal escrito, mas agora só aparece no terminal, onde a vê quem programa. Quem joga não precisa dela, e uma mensagem interna mostrava nomes de ficheiros, de funções ou de coleções a quem quisesse atacar o jogo.
 
 5. Prevê o que dá agora o corpo partido. Depois, na consola, repete-o:
@@ -749,13 +735,6 @@ Mostras que a API aceita uma cena sem título nem texto, e passas as regras de c
    });
    ```
 
-   Muda também a última linha do comentário do início do ficheiro, que passa a ter mais uma frase:
-
-   ```js
-   // escolhas que o jogador pode fazer a seguir. O schema guarda também as regras
-   // de cada campo, e tudo o que escreve cenas passa por elas: a API e o seed.
-   ```
-
    Guarda. O jogo reinicia, sem nenhuma linha de erro no terminal.
 
 4. Repete o pedido da cena vazia, agora com o código `vazia-2`:
@@ -788,6 +767,37 @@ Mostras que a API aceita uma cena sem título nem texto, e passas as regras de c
    ```
 
    A resposta: `400 {"erro":"O texto de cada escolha é obrigatório"}`. A escolha passa a lista fechada, porque tem os dois campos e os dois são texto. O schema verifica cada escolha com as regras do `escolhaSchema`.
+
+8. Três ficheiros fazem agora mais do que diz o comentário do início deles. Em cada um, substitui as linhas de comentário que estão antes do primeiro `import`. O código não muda.
+
+   Em `src/seed.js`:
+
+   ```js
+   // src/seed.js: reconstrói a base de teste do jogo com as cenas da história.
+   // Corre-se à parte, com npm run seed. Apaga primeiro as cenas que lá
+   // estiverem, por isso pode correr-se as vezes que for preciso: depois de cada
+   // experiência, a base volta a ficar como estava no início.
+   ```
+
+   Em `src/server.js`:
+
+   ```js
+   // src/server.js: o ponto de arranque do jogo Fechado na escola.
+   // Cria a aplicação Express, monta as rotas da API e as das páginas, liga-se à base de dados
+   // e só depois à porta. As regras e as consultas estão nas camadas, e os erros
+   // dos pedidos à API acabam no middleware de erros, no fim deste ficheiro.
+   ```
+
+   Em `src/models/cena.model.js`:
+
+   ```js
+   // src/models/cena.model.js: o modelo das cenas do jogo, no Mongoose.
+   // Cada cena é um documento da coleção cenas: um bocado da história, com as
+   // escolhas que o jogador pode fazer a seguir. O schema guarda também as regras
+   // de cada campo, e tudo o que escreve cenas passa por elas: a API e o seed.
+   ```
+
+   Guarda os três. O que deves ver: o jogo reinicia, e tudo responde como antes.
 
 ### Paragem 5
 
@@ -1024,9 +1034,16 @@ Crias o `PATCH /api/cenas/:codigo` e usa-lo para ligar a secretaria ao arquivo. 
 
    A resposta: a `returnDocument` tem dois valores, `'before'` e `'after'`, e por omissão devolve o documento antes da alteração. A `runValidators`, com `true`, faz correr as regras do schema na alteração: a página chama-lhes "update validators", os validadores das alterações. A lista tem também a `new`, mais antiga, que faz o mesmo que a `returnDocument: "after"`. O Mongoose 9 avisa no terminal que a vai deixar de usar, e por isso o jogo usa a `returnDocument`.
 
-8. Na `alterarPorCodigo`, substitui a linha do `findOneAndUpdate` pelas opções e pelo comentário que diz porque estão lá:
+8. Substitui a `alterarPorCodigo` inteira, com a documentação, por esta, que tem as duas opções e devolve a cena depois da alteração:
 
    ```js
+   /**
+    * Altera os campos recebidos de uma cena, e deixa os outros como estão.
+    * @param {string} codigo o código da cena
+    * @param {object} dados os campos a alterar, só os da lista do controller
+    * @returns {Promise<object | null>} a cena depois da alteração, ou null se não existir
+    */
+   export async function alterarPorCodigo(codigo, dados) {
      // Sem as duas opções, o findOneAndUpdate devolvia a cena como estava
      // antes da alteração, e não verificava as regras do schema, que por omissão
      // só correm quando um documento é criado.
@@ -1034,12 +1051,8 @@ Crias o `PATCH /api/cenas/:codigo` e usa-lo para ligar a secretaria ao arquivo. 
        returnDocument: "after",
        runValidators: true,
      });
-   ```
-
-   No comentário `/** */` da função, muda o `@returns` para dizer que devolve a cena depois da alteração:
-
-   ```js
-    * @returns {Promise<object | null>} a cena depois da alteração, ou null se não existir
+     return cena;
+   }
    ```
 
 9. Guarda e prevê o que responde agora o `PATCH` do título vazio. Depois repete-o:
@@ -1679,7 +1692,7 @@ O passo 4 está guardado no Git, e o jogo está parado. O contrato e a pasta `sr
 
 ## Se alguma coisa falhar
 
-1. Estás na pasta certa? Corre os comandos na pasta do jogo, a que tem o `package.json`. Para veres em que pasta estás, usa o `pwd` (no Windows, na linha de comandos clássica, o `cd` sozinho).
+1. O terminal está na pasta do jogo, a que tem o `package.json`? Se não te lembras de como se vê a pasta do terminal, está em [Se alguma coisa falhar](03-arquitetura-e-setup-node-laboratorio.md#se-alguma-coisa-falhar), no laboratório do passo 1. As ferramentas de programador do browser estão na [fase 3](03-arquitetura-e-setup-node-laboratorio.md#fase-3-a-api-responde-com-dados-e-não-com-páginas) desse laboratório.
 2. O jogo arrancou? Depois de guardares um `.js`, o primeiro terminal tem de voltar a mostrar `Fechado na escola em http://localhost:3000`. Se, em vez disso, aparecer um erro, vê [O jogo reinicia e para](#o-jogo-reinicia-e-para-com-failed-running-srcserverjs).
 3. A consola está numa página do teu jogo? A `pedir` usa caminhos começados por `/api`, que o `fetch` completa com o endereço da página aberta. Abre `http://localhost:3000/api/estado` e cola a função nessa página.
 4. O teu ficheiro está como o do laboratório? A pasta [fechado-na-escola-passo-04](../../exemplos/acesso-a-dados/fechado-na-escola-passo-04/README.md), nos exemplos, tem os ficheiros como ficam no fim do laboratório, e os teus ficam iguais a ela a partir do fim da fase 7. Antes disso, compara com o ficheiro completo da última paragem que o mostra. O repository, o modelo e o seed não aparecem completos em nenhuma paragem: compara-os com os da pasta, função a função.

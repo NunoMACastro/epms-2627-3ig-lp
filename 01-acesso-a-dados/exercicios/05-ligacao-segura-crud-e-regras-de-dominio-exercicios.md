@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Ligação segura, CRUD e regras de domínio
 
-A API do clube de videojogos da escola só sabe listar. Fazes com que crie, altere e apague jogos, recuse o que não cumpre as regras do clube e registe empréstimos. Os exercícios 1 a 12 são obrigatórios e fazem-se por ordem. Trabalhas numa cópia da pasta [clube-api-ficha-05](../../exemplos/acesso-a-dados/clube-api-ficha-05/README.md), dos exemplos, e as respostas escritas ficam num `respostas-05.md`, dentro dela. Para rever: o [guia do tema](../05-ligacao-segura-crud-e-regras-de-dominio.md) e o [laboratório](../laboratorios/05-ligacao-segura-crud-e-regras-de-dominio-laboratorio.md).
+A API do clube de videojogos da escola só sabe listar. Fazes com que crie, altere e apague jogos, recuse o que não cumpre as regras do clube e registe empréstimos. Os exercícios 1 a 13 são obrigatórios e fazem-se por ordem. Trabalhas numa cópia da pasta [clube-api-ficha-05](../../exemplos/acesso-a-dados/clube-api-ficha-05/README.md), dos exemplos, e as respostas escritas ficam num `respostas-05.md`, dentro dela. Para rever: o [guia do tema](../05-ligacao-segura-crud-e-regras-de-dominio.md) e o [laboratório](../laboratorios/05-ligacao-segura-crud-e-regras-de-dominio-laboratorio.md).
 
 ## O cenário
 
@@ -282,7 +282,7 @@ Com `node pedidos.js 12`:
 | o Rocket League, por 20 dias, e depois por 0 | 400, as duas vezes |
 | o Rocket League, com a turma só com espaços, e depois com 34 carateres | 400, as duas vezes |
 | o Rocket League, com `"turma": 11` | 400 |
-| o Rocket League, com `"dias": "7"` | 400 |
+| o Rocket League, com `"dias": "7"`, depois com 2.5, e depois sem os `dias` | 400, as três vezes |
 | o Rocket League, com um `titulo` no corpo, e depois com um `nomeAluno` | 400, as duas vezes |
 | `GET` do Rocket League | 200, com `"disponivel":true` e `"requisicoes":9` |
 | um `jogoId` que não existe | 404 |
@@ -299,6 +299,30 @@ Rever: [Exemplo guiado: arrancar uma volta](../05-ligacao-segura-crud-e-regras-d
 Os empréstimos têm as suas camadas, cada uma no seu ficheiro, como os jogos, e o router deles monta-se no `server.js`. O service dos empréstimos pode usar os dois repositories, o dos empréstimos e o dos jogos. Para usares a `eIdentificador` nos dois controllers sem a copiares, põe-na num ficheiro à parte, com `export`.
 
 </details>
+
+### Exercício 13: ver um empréstimo e mudar-lhe os dias
+
+A API dos empréstimos ganha mais dois pedidos.
+
+**GET /api/emprestimos/:id.** Mostra um empréstimo. Responde 200 com o empréstimo, 400 se o `id` não tiver a forma de um ObjectId e 404 se não existir.
+
+**PATCH /api/emprestimos/:id.** Muda os dias de um empréstimo. O corpo leva só o campo `dias`, com a regra do exercício 12, e nenhum outro. Responde 200 com o empréstimo já alterado, 400 se o `id` ou o corpo não cumprirem as regras e 404 se o empréstimo não existir.
+
+Com `node pedidos.js 13`, o programa começa por criar um empréstimo, o do Tetris ao 10.º DS, por 7 dias. Depois faz estes pedidos:
+
+| O pedido | Resposta |
+| --- | --- |
+| `GET` do empréstimo | 200, com `"dias":7` |
+| `{ "dias": 14 }` | 200, já com `"dias":14` |
+| `{ "dias": 15 }`, e depois `{ "dias": 0 }` | 400, as duas vezes |
+| `{ "dias": "10" }`, e depois `{ "dias": 2.5 }` | 400, as duas vezes |
+| `{ "dias": 10, "turma": "11.º PI" }`, e depois com o `jogoId` do Minecraft no lugar da turma | 400, as duas vezes |
+| `{}` | 400 |
+| `GET` do empréstimo | 200, ainda com `"dias":14` e a turma 10.º DS |
+| `GET` e `{ "dias": 10 }`, a um empréstimo que não existe | 404, as duas vezes |
+| `GET` e `{ "dias": 10 }`, a `/api/emprestimos/tetris` | 400, as duas vezes |
+
+Rever: [A forma do `_id` verifica-se antes de ir à base](../05-ligacao-segura-crud-e-regras-de-dominio.md#a-forma-do-_id-verifica-se-antes-de-ir-à-base) e [Alterar um documento pede duas opções](../05-ligacao-segura-crud-e-regras-de-dominio.md#alterar-um-documento-pede-duas-opções).
 
 ## Desafios
 
@@ -334,7 +358,7 @@ A alteração pode ter campos simples e um operador no mesmo objeto. E o `experi
 
 - Os exercícios 1, 2 e 3 e as perguntas do 5 e do 10 estão respondidos no `respostas-05.md`, com o porquê.
 - O `experimentar-campos.js` e o `experimentar-schema.js` dão, em cada linha, o que o contrato pede.
-- Os pedidos dos exercícios 4, 7, 8, 9 e 12 dão o que dizem as tabelas.
+- Os pedidos dos exercícios 4, 7, 8, 9, 12 e 13 dão o que dizem as tabelas.
 - O script do exercício 10 mostra antes de apagar, e só apaga com o `--apagar`.
 - O `exercicio-11.js` dá os sete resultados certos e acaba com as três linhas sobre um erro.
 - Entregas a pasta, sem a `node_modules`.
