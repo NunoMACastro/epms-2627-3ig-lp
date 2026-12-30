@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Integração React e formulários
 
-Acabas a página do clube de videojogos da escola: a lista com os seus quatro estados, os botões das páginas e o formulário de um jogo novo. São obrigatórios os exercícios 1 a 12, pela ordem em que estão. Trabalhas numa cópia da pasta [clube-pagina-ficha-07](../../exemplos/acesso-a-dados/clube-pagina-ficha-07/README.md), dos exemplos, e as respostas escritas ficam num `respostas-07.md`, dentro dela. Para rever: o [guia do tema](../07-integracao-react-e-formularios.md) e o [laboratório](../laboratorios/07-integracao-react-e-formularios-laboratorio.md).
+Acabas a página do clube de videojogos da escola: a lista com os seus quatro estados, os botões das páginas e o formulário de um jogo novo. São obrigatórios os exercícios 1 a 13, pela ordem em que estão. Trabalhas numa cópia da pasta [clube-pagina-ficha-07](../../exemplos/acesso-a-dados/clube-pagina-ficha-07/README.md), dos exemplos, e as respostas escritas ficam num `respostas-07.md`, dentro dela. Para rever: o [guia do tema](../07-integracao-react-e-formularios.md) e o [laboratório](../laboratorios/07-integracao-react-e-formularios-laboratorio.md).
 
 ## O cenário
 
@@ -111,11 +111,12 @@ O `FormularioDeJogo` tem o género, o número de jogadores e a caixa de seleçã
 | O que escreves no título | O que diz o contador |
 | --- | --- |
 | nada | `Faltam 50 carateres` |
-| `Celeste` | `Faltam 43 carateres` |
-| `Celeste`, com dois espaços antes | `Faltam 43 carateres` |
+| `Monument Valley` | `Faltam 35 carateres` |
+| `Monument Valley`, com dois espaços antes | `Faltam 35 carateres` |
 | `Mario Kart 8` | `Faltam 38 carateres` |
+| `Mario Kart 8`, com dois espaços depois | `Faltam 38 carateres` |
 
-O contador muda a cada tecla. Acima dos 50 carateres, fica negativo: é o exercício 10 que recusa esse título.
+O contador muda enquanto escreves. Acima dos 50 carateres, fica negativo: é o exercício 12 que recusa esse título.
 
 Rever: [Cada campo guarda no estado o que se escreve](../07-integracao-react-e-formularios.md#cada-campo-guarda-no-estado-o-que-se-escreve).
 
@@ -126,32 +127,38 @@ O contador calcula-se a partir do que o campo já guarda. Não precisa de um est
 
 </details>
 
-### Exercício 7: enviar o jogo
+### Exercício 7: a função que cria um jogo
 
-Escreve no `src/api-clube.js` a função `criarJogo(jogo)`, exportada, que envia um jogo novo à API e devolve o jogo criado. Depois, faz com que o botão "Criar o jogo" envie o que está no formulário, na forma do contrato. A resposta aparece por baixo do botão:
+Escreve no `src/api-clube.js` a função `criarJogo(jogo)`, exportada, que envia um jogo novo à API e devolve o jogo criado.
+
+Com a API ligada, `node experimentar-criar.js` experimenta-a sem a página, com dois jogos. A função devolve o primeiro, o Monument Valley, já com o `_id` que a API lhe deu. O segundo é o Minecraft, que o clube já tem, e a função lança um erro com a mensagem da API, `O clube já tem o jogo Minecraft`. Para repetires, para a API e liga-a outra vez, porque o Monument Valley ficou criado.
+
+Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post).
+
+### Exercício 8: enviar o formulário
+
+Faz com que o botão "Criar o jogo" envie o que está no formulário, na forma do contrato, com a função do exercício 7. A resposta aparece por baixo do botão:
 
 | Quando | A mensagem |
 | --- | --- |
-| a API criou o jogo | `O jogo Celeste foi criado.`, com o título que veio na resposta, e os campos voltam ao princípio |
+| a API criou o jogo | `O jogo Monument Valley foi criado.`, com o título que veio na resposta, e os campos voltam ao princípio |
 | a API recusou o jogo | `O jogo não foi criado:` e a mensagem da API |
 | não chegou resposta | `O jogo não foi criado:` e a mensagem do cenário |
 
-Quando o jogo não é criado, os campos ficam como estavam. Experimenta com estes quatro envios, por esta ordem:
+Quando o jogo não é criado, os campos ficam como estavam. Para a API e liga-a outra vez, para o clube voltar aos dez jogos, e experimenta com estes quatro envios, por esta ordem. Antes do último, vai à página 4 da lista: o Unravel Two está lá, com a etiqueta "Emprestado", e o Monument Valley, sem ela.
 
 | O que envias | O que aparece |
 | --- | --- |
-| Celeste, Puzzle, 1 jogador | `O jogo Celeste foi criado.` |
+| Monument Valley, Puzzle, 1 jogador | `O jogo Monument Valley foi criado.` |
 | Minecraft, Construção, 8 jogadores | `O jogo não foi criado: O clube já tem o jogo Minecraft` |
 | Unravel Two, Puzzle, 2 jogadores, com a caixa desmarcada | `O jogo Unravel Two foi criado.` |
 | Inside, Puzzle, 1 jogador, com a API parada | `O jogo não foi criado: Não foi possível falar com o clube. Tenta outra vez daqui a pouco.` |
 
 O terminal da API mostra dois pedidos no primeiro envio: `OPTIONS /api/jogos 204` e `POST /api/jogos 201`. Nos envios que fizeres logo a seguir, pode aparecer só o `POST`.
 
-A lista ainda não mostra um jogo novo sem recarregares a página. Antes de parares a API, recarrega e vai à página 4: o Unravel Two está lá, com a etiqueta "Emprestado", e a Celeste, sem ela.
-
 Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post) e, para as mensagens, o bloco com o `try` e o `catch` de [O botão espera pela resposta](../07-integracao-react-e-formularios.md#o-botão-espera-pela-resposta).
 
-### Exercício 8: dois cliques depressa
+### Exercício 9: dois cliques depressa
 
 Quem carrega duas vezes depressa em "Criar o jogo" envia o mesmo jogo duas vezes. O primeiro é criado, e a página acaba a dizer que o clube já tem esse jogo. Faz com que o botão fique desligado e diga `A enviar...` enquanto o pedido não tem resposta.
 
@@ -159,39 +166,29 @@ Com dois cliques seguidos, o terminal da API mostra um só `POST`. O botão volt
 
 Rever: [O botão espera pela resposta](../07-integracao-react-e-formularios.md#o-botão-espera-pela-resposta).
 
-### Exercício 9: o jogo novo na lista
+### Exercício 10: o jogo novo na lista
 
-Depois de criado um jogo, a lista passa a mostrá-lo sem ninguém recarregar a página.
+Até agora, a página da lista que está no ecrã não muda quando crias um jogo. Faz com que se atualize sozinha: sem recarregar, sem carregar nos botões da lista e sem sair da página em que está.
 
-Para a API voltar aos dez jogos, para-a e liga-a outra vez. Vai à página 4 da lista e cria três jogos de Festa, para 1 jogador, um de cada vez:
+Para a API voltar aos dez jogos, para-a e liga-a outra vez. Vai à página 4 da lista e cria três jogos de Puzzle, para 1 jogador, um de cada vez:
 
 | O jogo que crias | O que a página 4 mostra |
 | --- | --- |
-| Hades | Among Us e Hades, com `Página 4 de 4` |
-| Hades II | Among Us, Hades e Hades II, com `Página 4 de 4` e o "Seguinte" desligado |
-| Zelda | os mesmos três, com `Página 4 de 5` e o "Seguinte" ligado |
+| Baba Is You | Among Us e Baba Is You, com `Página 4 de 4` |
+| Cut the Rope | Among Us, Baba Is You e Cut the Rope, com `Página 4 de 4` e o "Seguinte" desligado |
+| Portal | os mesmos três, com `Página 4 de 5` e o "Seguinte" ligado |
 
-Quando a API recusa um jogo, a lista não faz nenhum pedido.
+No terminal da API, cada jogo criado dá o `POST` e um só `GET /api/jogos?pagina=4`. Quando a API recusa um jogo, como o Minecraft, não aparece nenhum `GET`.
 
 Rever: [O formulário envia os dados com um POST](../07-integracao-react-e-formularios.md#o-formulário-envia-os-dados-com-um-post).
 
-### Exercício 10: verificar antes de enviar
-
-Cria o ficheiro `src/validacao.js` e escreve nele a função `validarJogo(campos)`, exportada. Recebe os campos do formulário e devolve um objeto com uma mensagem para cada campo errado, guardada com o nome do campo. Quando estão todos certos, devolve `{}`. Verifica o título, o género e o número de jogadores com as regras do contrato. O `disponivel` não se verifica, porque a caixa de seleção dá sempre `true` ou `false`.
-
-Com `node experimentar-validacao.js`, a função corre com nove formulários. Compara cada linha com o contrato: umas dão `{}`, e outras uma mensagem em cada campo errado.
-
-Depois, usa a função no formulário. Quando há campos errados, as mensagens da tua função aparecem todas ao mesmo tempo, cada uma junto do seu campo, e o terminal da API não mostra nenhum pedido. Quando corriges os campos e envias outra vez, as mensagens desaparecem.
-
-Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide).
-
-## Corrigir e juntar tudo
+## Corrigir, verificar e juntar tudo
 
 ### Exercício 11: encontra os erros
 
-O clube tem outra página, a dos acessórios, em `http://localhost:5173/exercicio-11.html`. São sete acessórios, por ordem alfabética, três por página, do Auscultadores ao Volante. O componente dela, o `src/exercicio-11/ListaDeAcessorios.jsx`, tem dois erros. A função `listarAcessorios`, no início do ficheiro, está certa. Corrige os dois erros. No fim, os botões passam pelos sete acessórios e não levam a mais nenhuma página.
+O clube tem outra página, a dos acessórios, em `http://localhost:5173/exercicio-11.html`. São sete acessórios, por ordem alfabética, três por página, dos Auscultadores ao Volante. O componente dela, o `src/exercicio-11/ListaDeAcessorios.jsx`, tem dois erros. A função `listarAcessorios`, no início do ficheiro, está certa. Corrige os dois erros. No fim, os botões passam pelos sete acessórios e não levam a mais nenhuma página. A correção tem de servir também para outro número de acessórios.
 
-Depois, escreve sobre um só deles, o que te deu mais trabalho a encontrar. São três linhas, num comentário no fim do ficheiro. A primeira é a ação que o mostra, com o que devia aparecer e o que apareceu. A segunda é a causa, e a terceira, a linha que mudaste, antes e depois.
+Um dos erros lê-se na mensagem que a página mostra ao abrir. Escreve sobre o outro. São três linhas, num comentário no fim do ficheiro. A primeira é a ação que o mostra, com o que devia aparecer e o que apareceu. A segunda é a causa, e a terceira, a linha que mudaste, antes e depois.
 
 Rever: [A página da lista muda com os botões](../07-integracao-react-e-formularios.md#a-página-da-lista-muda-com-os-botões).
 
@@ -202,7 +199,24 @@ Segue o que a lista pede à API, desde que a página abre até ao último clique
 
 </details>
 
-### Exercício 12: o próximo jogo do clube
+### Exercício 12: verificar antes de enviar
+
+Cria o ficheiro `src/validacao.js` e escreve nele a função `validarJogo(campos)`, exportada. Recebe os campos do formulário e devolve um objeto com uma mensagem para cada campo errado, guardada com o nome do campo. Quando estão todos certos, devolve `{}`. Verifica o título, o género e o número de jogadores com as regras do contrato. O `disponivel` não se verifica, porque a caixa de seleção dá sempre `true` ou `false`.
+
+Com `node experimentar-validacao.js`, a função corre com dez formulários. Compara cada linha com o contrato: umas dão `{}`, e outras uma mensagem em cada campo errado.
+
+Depois, usa a função no formulário. Quando há campos errados, as mensagens da tua função aparecem todas ao mesmo tempo, cada uma junto do seu campo, e o terminal da API não mostra nenhum pedido. A mensagem do envio anterior deixa de estar por baixo do botão. Quando corriges os campos e envias outra vez, as mensagens desaparecem.
+
+Rever: [A validação no browser ajuda, a do servidor decide](../07-integracao-react-e-formularios.md#a-validação-no-browser-ajuda-a-do-servidor-decide).
+
+<details>
+<summary>Pista</summary>
+
+A lista dos géneros está no `FormularioDeJogo.jsx`, e o Node, que corre o `experimentar-validacao.js`, não sabe ler um ficheiro `.jsx`.
+
+</details>
+
+### Exercício 13: o próximo jogo do clube
 
 O clube quer saber que jogo há de comprar a seguir. Cria um componente novo, `src/componentes/Sugestoes.jsx`, que aparece no fim da página, com as sugestões já feitas e um campo para sugerir outro jogo. A API tem mais dois pedidos:
 
@@ -212,10 +226,10 @@ O clube quer saber que jogo há de comprar a seguir. Cria um componente novo, `s
 
 O componente tem de cumprir tudo isto:
 
-- A lista mostra o título e os votos de cada sugestão, como `Cuphead (votos: 1)`, pela ordem da API. Tem os quatro estados, com `A carregar as sugestões...`, a mensagem do erro e `Ainda não há sugestões. Faz a primeira.`
-- O campo tem o rótulo "Que jogo falta no clube?" e um botão "Sugerir". Está sempre no ecrã, também enquanto a lista carrega, com `npm run api:vazia` e com a API parada.
+- A lista é numerada, e mostra o título e os votos de cada sugestão, como `Cuphead (votos: 1)`, pela ordem da API. Tem os quatro estados, com `A carregar as sugestões...`, a mensagem do erro e `Ainda não há sugestões. Faz a primeira.`
+- O campo tem um botão "Sugerir" e o rótulo "Que jogo falta no clube?", que põe o cursor nele quando lá carregas. Está sempre no ecrã, também enquanto a lista carrega, com `npm run api:vazia` e com a API parada.
 - Um título vazio, só com espaços ou com mais de 50 carateres não chega à API, e a página diz porquê.
-- Uma sugestão aceite mostra `Sugeriste o jogo Cuphead.`, limpa o campo e aparece na lista sem ninguém recarregar a página.
+- Uma sugestão aceite mostra `Sugeriste o jogo Cuphead.`, limpa o campo e aparece na lista sem ninguém recarregar a página, também quando a página abriu com a API parada e a ligaste depois.
 - Uma sugestão recusada mostra a mensagem da API. Experimenta com `Tetris` e com `Hollow Knight`.
 - Dois cliques seguidos enviam uma só sugestão.
 - O `api-clube.js` continua a ser o único ficheiro com `fetch`, fora da pasta do exercício 11.
@@ -261,7 +275,7 @@ O efeito pode devolver uma função, e o React corre-a antes de voltar a correr 
 - A lista mostra as quatro mensagens da tabela do cenário, cada uma no seu caso, e as quatro páginas.
 - O formulário cria um jogo, mostra as recusas da API, envia uma só vez e não envia campos errados. O jogo criado aparece na lista.
 - A página dos acessórios mostra os sete, em três páginas, sem levar a mais nenhuma, e o ficheiro acaba com as três linhas sobre um erro.
-- As sugestões cumprem os sete pontos do exercício 12.
+- As sugestões cumprem os sete pontos do exercício 13.
 - Entregas a pasta, sem a `node_modules`.
 
 ![Rodapé](../../imagens/rodape.png)

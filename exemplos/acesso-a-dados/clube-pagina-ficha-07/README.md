@@ -12,7 +12,8 @@ A API guarda os dados em memória, e por isso corre sem o Atlas. Quando a paras 
 - `src/api-clube.js`: o cliente da API, só com a função `pedir`.
 - `src/componentes/ListaDeJogos.jsx`: a lista, que ainda só sabe desenhar jogos.
 - `src/componentes/FormularioDeJogo.jsx`: o formulário, sem o título e sem enviar nada.
-- `experimentar-validacao.js`: corre a função do exercício 10 com nove formulários.
+- `experimentar-criar.js`: corre a função do exercício 7 com dois jogos, sem a página.
+- `experimentar-validacao.js`: corre a função do exercício 12 com dez formulários.
 - `exercicio-11.html` e `src/exercicio-11/`: a página com erros do exercício 11.
 - `api/servidor.js`: a API do clube, na porta 3006. Não se muda.
 - `src/index.css` e `public/favicon.svg`: o aspeto da página, que vem pronto.

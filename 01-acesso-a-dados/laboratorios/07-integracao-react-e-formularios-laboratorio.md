@@ -38,7 +38,7 @@ fechado-na-escola/
 - O projeto do passo 7, com o seu commit. Se não o tiveres, copia a pasta `fechado-na-escola-passo-07` dos exemplos de Sistemas de Informação ([no GitHub](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/exemplos/aplicacoes-em-browser/fechado-na-escola-passo-07/README.md)) para a tua pasta de trabalho, sem o `README.md`. Segue nela o "Como correr" até ao `.env`, mas não ligues o jogo. Depois guarda-a no Git: `git init`, `git config user.name "O teu nome"`, `git config user.email "o teu email da escola"`, `git add .` e `git commit -m "Passo 7"`.
 - O Node.js 22.12 ou mais recente, que o `node --version` confirma.
 - Internet, para descarregar o Vite e o React e para o jogo chegar ao Atlas.
-- O browser, com as ferramentas de programador nos separadores "Consola" e "Rede" (F12; no Mac, Cmd+Option+I).
+- O browser, com as ferramentas de programador nos separadores "Consola" e "Rede".
 
 ## Preparar o projeto
 
@@ -260,7 +260,7 @@ Crias o cliente da API, o único ficheiro do editor que faz pedidos, e uma lista
      const [pagina, setPagina] = useState(null);
 
      // Pedir a página à API é falar com o exterior, e por isso faz-se num efeito.
-     // Com a lista vazia no fim, corre uma vez, quando o componente aparece.
+     // Com a lista de dependências vazia, [], corre uma vez, quando o componente aparece.
      useEffect(() => {
        async function carregar() {
          const resposta = await listarCenas(1);
@@ -337,7 +337,7 @@ Vês o que a lista faz com o jogo parado. Depois, dás-lhe os quatro estados de 
      const [mensagem, setMensagem] = useState("");
 
      // Pedir a página à API é falar com o exterior, e por isso faz-se num efeito.
-     // Com a lista vazia no fim, corre uma vez, quando o componente aparece.
+     // Com a lista de dependências vazia, [], corre uma vez, quando o componente aparece.
      useEffect(() => {
        async function carregar() {
          setEstado("a-carregar");
@@ -405,7 +405,7 @@ O número da página passa a ser estado do componente, e os botões "Anterior" e
      const [numeroDaPagina, setNumeroDaPagina] = useState(1);
    ```
 
-2. Substitui o efeito, do comentário por cima dele até à linha `}, []);`, por este, que pede a página do `numeroDaPagina` e tem o `numeroDaPagina` na lista do fim:
+2. Substitui o efeito, do comentário por cima dele até à linha `}, []);`, por este, que pede a página do `numeroDaPagina` e tem o `numeroDaPagina` na lista de dependências:
 
    ```jsx
      // Pedir a página à API é falar com o exterior, e por isso faz-se num efeito.
@@ -427,7 +427,7 @@ O número da página passa a ser estado do componente, e os botões "Anterior" e
      }, [numeroDaPagina]);
    ```
 
-3. Substitui o último `return`, o da lista, por este, que acrescenta por baixo da lista o número da página e os dois botões:
+3. Substitui o último `return`, o da lista, do `return (` até ao `);`, por este, que acrescenta por baixo da lista o número da página e os dois botões. A chaveta do fim do ficheiro fica:
 
    ```jsx
      return (
@@ -465,7 +465,7 @@ O número da página passa a ser estado do componente, e os botões "Anterior" e
 
 6. Carrega outra vez em "Seguinte". O que deves ver: só `Cá fora! (fim-telhado), final`, `Página 3 de 3`, e o "Seguinte" desligado. Volta à página 1 com o "Anterior".
 
-7. Vê agora para que serve a lista do fim do efeito. Troca `}, [numeroDaPagina]);` por `}, []);`, guarda e recarrega a página do editor. Carrega em "Seguinte". O que deves ver: o "Anterior" liga-se, mas ficam as mesmas cinco cenas, com `Página 1 de 3`, e o separador "Rede" não tem nenhum pedido novo. O número mudou para 2, mas o efeito não voltou a correr.
+7. Vê agora para que serve a lista de dependências do efeito. Troca `}, [numeroDaPagina]);` por `}, []);`, guarda e recarrega a página do editor. Carrega em "Seguinte". O que deves ver: o "Anterior" liga-se, mas ficam as mesmas cinco cenas, com `Página 1 de 3`, e o separador "Rede" não tem nenhum pedido novo. O número mudou para 2, mas o efeito não voltou a correr.
 
    Repõe `}, [numeroDaPagina]);`, guarda e recarrega. O "Seguinte" volta a mostrar a página 2.
 
@@ -700,9 +700,11 @@ O editor ganha o formulário de uma cena nova, com os campos do formulário do p
    }
    ```
 
-4. A lista recebe o contador e volta a pedir a página quando ele muda. Em `editor/src/componentes/ListaDeCenas.jsx`, substitui a linha ` * Volta a pedir a página quando o número dela muda.` e as linhas a seguir, até `export default function ListaDeCenas() {`, incluída, por estas:
+4. A lista recebe o contador e volta a pedir a página quando ele muda. Em `editor/src/componentes/ListaDeCenas.jsx`, substitui o comentário de documentação da função e a linha `export default function ListaDeCenas() {` por estas linhas:
 
    ```jsx
+   /**
+    * Mostra uma página da lista das cenas, com os botões para mudar de página.
     * Volta a pedir a página quando o número dela muda e quando o formulário cria uma cena.
     * @param {object} props as propriedades do componente
     * @param {number} props.cenasCriadas quantas cenas o formulário já criou; quando muda, a lista volta a pedir a página
@@ -711,7 +713,7 @@ O editor ganha o formulário de uma cena nova, com os campos do formulário do p
    export default function ListaDeCenas({ cenasCriadas }) {
    ```
 
-   No mesmo ficheiro, troca a lista do fim do efeito, `}, [numeroDaPagina]);`, por `}, [numeroDaPagina, cenasCriadas]);`.
+   No mesmo ficheiro, troca a lista de dependências do efeito, `}, [numeroDaPagina]);`, por `}, [numeroDaPagina, cenasCriadas]);`.
 
 5. Guarda os quatro ficheiros e recarrega a página do editor. Preenche o formulário com uma cena nova, o arquivo da escola, que leva à secretaria:
 
@@ -746,9 +748,26 @@ O editor ganha o formulário de uma cena nova, com os campos do formulário do p
      const [mensagem, setMensagem] = useState("");
    ```
 
-   No comentário de documentação da `aoSubmeter`, troca a linha ` * Constrói a cena com os campos do formulário.` por ` * Envia a cena à API e mostra a resposta.`. Depois, no fim da `aoSubmeter`, substitui o comentário `// A cena vai para a consola...` e a linha `console.log(cena);` por este bloco, que envia a cena e mostra a resposta:
+   Substitui a `aoSubmeter` inteira, com a documentação, por esta. Constrói a cena como antes e, em vez de a mostrar na consola, envia-a à API e mostra a resposta:
 
    ```jsx
+     /**
+      * Envia a cena à API e mostra a resposta.
+      * @param {Event} evento o envio do formulário
+      */
+     async function aoSubmeter(evento) {
+       // Sem esta linha, o browser enviava o formulário ele próprio e recarregava a página.
+       evento.preventDefault();
+       // A cena constrói-se campo a campo, na forma do contrato, sem os espaços do
+       // início e do fim. Como no passo 5, o formulário cria sempre uma cena que
+       // não é final, com uma escolha.
+       const cena = {
+         codigo: campos.codigo.trim(),
+         titulo: campos.titulo.trim(),
+         texto: campos.texto.trim(),
+         final: false,
+         escolhas: [{ texto: campos.escolhaTexto.trim(), destino: campos.escolhaDestino.trim() }],
+       };
        try {
          const criada = await criarCena(cena);
          setMensagem(`A cena ${criada.codigo} foi criada.`);
@@ -760,6 +779,7 @@ O editor ganha o formulário de uma cena nova, com os campos do formulário do p
          // ou a da falha de rede, escrita no api.js.
          setMensagem(`A cena não foi criada: ${erro.message}`);
        }
+     }
    ```
 
    Por fim, a seguir à linha do botão, `<button type="submit">Criar a cena</button>`, acrescenta o parágrafo da mensagem:
@@ -824,9 +844,16 @@ O formulário passa a verificar os campos antes de enviar, com uma mensagem em c
      const [erros, setErros] = useState({});
    ```
 
-3. No comentário de documentação da `aoSubmeter`, troca a linha ` * Envia a cena à API e mostra a resposta.` por ` * Verifica os campos e, se estiverem certos, envia a cena à API.`. Depois, a seguir à linha `evento.preventDefault();`, acrescenta a verificação, que para o envio se houver mensagens:
+3. Substitui o início da `aoSubmeter`, da documentação até à linha `evento.preventDefault();`, por este, que verifica os campos e para o envio se houver mensagens:
 
    ```jsx
+     /**
+      * Verifica os campos e, se estiverem certos, envia a cena à API.
+      * @param {Event} evento o envio do formulário
+      */
+     async function aoSubmeter(evento) {
+       // Sem esta linha, o browser enviava o formulário ele próprio e recarregava a página.
+       evento.preventDefault();
        const errosDosCampos = validarCena(campos);
        setErros(errosDosCampos);
        if (Object.keys(errosDosCampos).length > 0) {
@@ -835,7 +862,7 @@ O formulário passa a verificar os campos antes de enviar, com uma mensagem em c
        }
    ```
 
-4. Substitui o comentário por cima do `return` e o `return`, até ao fim do ficheiro, por estes, que põem a mensagem de cada campo dentro do seu rótulo:
+4. Substitui o `return` do formulário e o comentário por cima dele, até ao fim do ficheiro, por estes, que põem a mensagem de cada campo dentro do seu rótulo:
 
    ```jsx
      // Cada campo tem o seu rótulo, e a mensagem do erro fica dentro dele, como
@@ -982,7 +1009,7 @@ O passo 8 está guardado no Git, o jogo e o editor estão parados, e o teu proje
 
 ## Se alguma coisa falhar
 
-1. Os terminais estão nas pastas certas? O primeiro, com o jogo, está na pasta do jogo, a do `package.json` com o script `seed`, como o terceiro, da fase 7. O segundo, com o editor, está na pasta `editor`. O `pwd` diz em que pasta está um terminal (no Windows, na linha de comandos clássica, é o `cd` sem mais nada).
+1. Os terminais estão nas pastas certas? O primeiro, com o jogo, está na pasta do jogo, a do `package.json` com o script `seed`, como o terceiro, da fase 7. O segundo, com o editor, está na pasta `editor`. A pasta de um terminal vê-se como no [laboratório do passo 1](03-arquitetura-e-setup-node-laboratorio.md#se-alguma-coisa-falhar), e a consola e o separador "Rede" abrem-se como na [fase 3](03-arquitetura-e-setup-node-laboratorio.md#fase-3-a-api-responde-com-dados-e-não-com-páginas) dele.
 2. O jogo e o editor estão a correr? O primeiro terminal tem de mostrar `Fechado na escola em http://localhost:3000`, e o segundo `Local:   http://localhost:5173/`.
 3. A consola do browser mostra uma linha a vermelho? Uma linha com `409 (Conflict)`, ou com `400 (Bad Request)`, não é um erro do teu código: o browser regista assim todas as respostas de erro, e o editor tratou-a. As outras estão nos títulos abaixo.
 4. O teu código é igual ao do texto? No fim, os teus ficheiros ficam como os da pasta [fechado-na-escola-passo-08](../../exemplos/acesso-a-dados/fechado-na-escola-passo-08/README.md), nos exemplos. A meio, compara com os blocos da última fase que fizeste.
@@ -1021,11 +1048,11 @@ A lista mostra esta mensagem em vez das cenas. O `fetch` foi feito sem o endere�
 
 ### O primeiro terminal enche-se de pedidos
 
-Sem parar, aparece `GET /api/cenas?pagina=1`, e o editor pisca, ou parece normal. O `useEffect` ficou sem a lista entre parênteses retos no fim, e corre depois de cada desenho do componente, que o próprio pedido provoca. Repõe a lista do fim, como no último bloco do efeito que fizeste, guarda e recarrega a página do editor.
+Sem parar, aparece `GET /api/cenas?pagina=1`, e o editor pisca, ou parece normal. O `useEffect` ficou sem a lista de dependências, entre parênteses retos no fim, e corre depois de cada desenho do componente, que o próprio pedido provoca. Repõe a lista, como no último bloco do efeito que fizeste, guarda e recarrega a página do editor.
 
 ### Os botões mudam, mas a lista fica na página 1
 
-Depois do "Seguinte", a lista continua com as cenas da página 1 e com `Página 1 de 3`. O `numeroDaPagina` mudou, mas não está na lista do fim do efeito, que por isso não voltou a correr. A lista tem de ter o `numeroDaPagina`, como no passo 2 da [fase 4](#fase-4-a-página-da-lista-muda-com-os-botões).
+Depois do "Seguinte", a lista continua com as cenas da página 1 e com `Página 1 de 3`. O `numeroDaPagina` mudou, mas não está na lista de dependências do efeito, que por isso não voltou a correr. A lista tem de ter o `numeroDaPagina`, como no passo 2 da [fase 4](#fase-4-a-página-da-lista-muda-com-os-botões).
 
 ### O corpo do pedido tem de ser um objeto JSON
 
