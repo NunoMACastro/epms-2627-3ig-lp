@@ -124,7 +124,7 @@ Dentro da API, o pedido das atrações com pouca gente na fila, `GET /api/atraco
 | Rotas | Veem que é `GET /api/atracoes` e passam o pedido à função do controller que lista atrações |
 | Controller | Lê o `filaMaxima` dos parâmetros de pesquisa, que chega como texto, `"5"`, e converte-o no número 5. Se vier e não for um número válido, responde 400, e o pedido acaba aqui. Se for válido, ou se não vier, chama o service |
 | Service | Pede ao repository as atrações com a fila até ao limite, o número 5. Se não viesse limite nenhum, pedia todas |
-| Repository | Executa no Atlas a consulta `{ fila: { $lte: 5 } }` na coleção `atracoes` e devolve os três documentos encontrados: a Torre de queda, com 0 pessoas, a Roda gigante, com 4, e a Mina abandonada, com 2 |
+| Repository | Executa no Atlas a consulta `{ fila: { $lte: 5 } }` na coleção `atracoes` e devolve os documentos encontrados, como a Torre de queda, com 0 pessoas, e a Roda gigante, com 4 |
 | Service | Devolve a lista ao controller |
 | Controller | Responde 200, com a lista em JSON |
 

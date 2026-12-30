@@ -36,13 +36,13 @@ fechado-na-escola/
 
 - O Node.js 22 ou mais recente, que traz o npm: `node --version` mostra `v22` ou mais, como `v26.11.1`.
 - O Git: `git --version` mostra `git version` e um número. Se o comando não existir, chama o professor.
-- O Visual Studio Code, com o terminal (menu "Terminal", "New Terminal").
+- O Visual Studio Code.
 - O teu cluster do Atlas, da [fase 1 do laboratório do tema 02](02-modelo-documental-e-consultas-no-atlas-laboratorio.md#fase-1-no-atlas-cada-aluno-tem-o-seu-cluster), e a palavra-passe do utilizador da base de dados. Se não a souberes, [cria uma nova](02-modelo-documental-e-consultas-no-atlas-laboratorio.md#a-palavra-passe-da-base-de-dados-ficou-no-sítio-errado). Em casa, [autoriza primeiro a tua rede](#o-seed-ou-o-servidor-ficam-parados-uns-30-segundos).
 - Internet, e o Chrome ou outro browser.
 
 ## Preparar o projeto
 
-1. Cria a pasta do projeto e abre-a no editor. Na tua pasta de trabalho de Linguagens de Programação, cria a pasta `fechado-na-escola`. Tem de ficar fora de qualquer outro projeto e da pasta dos materiais da disciplina, que tem o seu próprio Git. No Visual Studio Code, abre-a no menu "File", com "Open Folder" (abrir pasta). Abre o terminal, que fica já dentro da pasta, e escreve `pwd` (no Windows, na linha de comandos clássica, `cd`, sem mais nada).
+1. Cria a pasta do projeto, `fechado-na-escola`, na tua pasta de trabalho de Linguagens de Programação, e abre-a no editor. Tem de ficar fora de qualquer outro projeto e da pasta dos materiais da disciplina, que tem o seu próprio Git. No terminal dela, escreve `pwd` (no Windows, na linha de comandos clássica, `cd`, sem mais nada).
 
    O que deves ver: o caminho da pasta, a acabar em `fechado-na-escola`. O nome conta, porque o npm vai dá-lo ao projeto.
 
@@ -102,7 +102,7 @@ fechado-na-escola/
 
 Preparas o `.env` e o Git enquanto o `.env` ainda não tem a palavra-passe, e confirmas no `git status` que o Git o deixa de fora. Quem o diz ao Git é o ficheiro `.gitignore`. Rever: [O .gitignore deixa os segredos fora do Git](../03-arquitetura-e-setup-node.md#o-gitignore-deixa-os-segredos-fora-do-git).
 
-1. Na raiz do projeto, ao lado do `package.json`, cria o ficheiro `.env.example` com este conteúdo. No explorador do Visual Studio Code, carrega no botão de ficheiro novo e escreve o nome. Não uses o Bloco de Notas do Windows, que pode acrescentar `.txt` ao nome sem o mostrar.
+1. Na raiz do projeto, ao lado do `package.json`, cria o ficheiro `.env.example` com este conteúdo. Não uses o Bloco de Notas do Windows, que pode acrescentar `.txt` ao nome sem o mostrar.
 
    ```text
    # Porta onde o jogo escuta. Muda-a se a 3000 estiver ocupada.
