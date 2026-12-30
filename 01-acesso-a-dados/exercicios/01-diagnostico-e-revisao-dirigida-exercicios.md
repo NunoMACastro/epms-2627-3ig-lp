@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Diagnóstico e revisão dirigida
 
-Revês as bases do 11.º ano, e o npm de Sistemas de Informação, que as aulas deste ano usam a toda a hora. São o terminal e o npm, os objetos e os arrays, as funções, os módulos e os pedidos assíncronos. São obrigatórias as partes A e B, os exercícios 1 a 10, por esta ordem; a parte C, o React, é opcional. Trabalhas na pasta `revisao-js`, que crias no exercício 1, e as respostas escritas ficam num `respostas-01.md`, dentro dela. Sem computador, respondes numa folha, a partir do que a ficha mostra, e as mensagens do Node dizes por palavras tuas. Sem internet para instalar o Express, os exercícios 8 a 10 fazem-se também em papel. Podes consultar os teus apontamentos e os capítulos do 11.º ano. Para rever: os capítulos de [JavaScript](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/README.md) e de [React](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/React/README.md).
+Revês o terminal e o npm, os objetos e os arrays, as funções, os módulos e os pedidos assíncronos, que as aulas deste ano usam a toda a hora. São obrigatórios os exercícios 1 a 12, por esta ordem; a parte C, o React, é opcional. Trabalhas na pasta `revisao-js`, que crias no exercício 1, e as respostas escritas ficam num `respostas-01.md`, dentro dela. Podes consultar os teus apontamentos. Para rever: os capítulos de [JavaScript](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/README.md) e de [React](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/React/README.md).
 
 ## O cenário
 
@@ -61,7 +61,7 @@ c) Provoca dois erros. Para cada um, explica o que correu mal e como o percebes 
   npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/aluno/package.json'
   ```
 
-No fim, volta à pasta `revisao-js`, com `cd revisao-js`.
+No fim, volta à pasta `revisao-js`.
 
 Rever: [Primeiro servidor, de Sistemas de Informação: o npm e o ficheiro package.json](https://github.com/NunoMACastro/epms-2627-3ig-si/blob/main/01-aplicacoes-em-browser/02-primeiro-servidor.md#o-npm-e-o-ficheiro-packagejson).
 
@@ -193,11 +193,7 @@ Ao correr `node app.js`, aparece este erro:
 SyntaxError: The requested module './estatisticas.js' does not provide an export named 'contarDisponiveis'
 ```
 
-a) Explica a mensagem: que ficheiro pediu o quê, e a que ficheiro.
-
-b) Corrige o programa mudando um só ficheiro. Diz qual, e porque é esse.
-
-c) Depois da correção, o que aparece na consola?
+Corrige o programa, mudando um só ficheiro. No fim, `node app.js` mostra 4.
 
 Rever: [Módulos ES: exportar e importar](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/13-Modulos-ES.md#2-exportar-e-importar).
 
@@ -208,9 +204,15 @@ Compara o `estatisticas.js` com o `jogos.js`, que o `import` consegue usar. O qu
 
 </details>
 
-### Exercício 7: uma função para outros ficheiros
+### Exercício 7: a função passa para outro ficheiro
 
-Acrescenta ao `estatisticas.js` a função `titulosDisponiveis(lista)`, que devolve a lista dos títulos dos jogos que estão disponíveis agora. Num ficheiro novo, `exercicio7.js`, usa-a com os jogos do clube e mostra o resultado:
+Passa a função `totalDeRequisicoes`, do `exercicio5.js`, para o `estatisticas.js`. O `exercicio5.js` passa a ir lá buscá-la. No fim, a função está escrita num só ficheiro, e o `exercicio5.js` continua a mostrar 53, 0 e 6.
+
+Rever: [Módulos ES: exportar e importar](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/13-Modulos-ES.md#2-exportar-e-importar).
+
+### Exercício 8: uma função para outros ficheiros
+
+Acrescenta ao `estatisticas.js` a função `titulosDisponiveis(lista)`, que devolve a lista dos títulos dos jogos que estão disponíveis agora. Num ficheiro novo, `exercicio8.js`, usa-a com os jogos do clube e mostra o resultado:
 
 ```text
 [ 'Minecraft', 'Tetris', 'Rocket League', 'Among Us' ]
@@ -220,9 +222,9 @@ No mesmo ficheiro, mostra também `titulosDisponiveis(jogos).length`, que dá 4,
 
 Rever: [Módulos ES: exportar e importar](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/13-Modulos-ES.md#2-exportar-e-importar) e [Funções de alto nível em arrays: encadear com clareza](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/11-Arrays-HighOrder.md#8-encadear-com-clareza).
 
-### O servidor de teste dos exercícios 8 a 10
+### O servidor de teste dos exercícios 9 a 12
 
-Para experimentares os exercícios 8 a 10, a pasta `revisao-js` precisa de um servidor de teste, que responde com os jogos do clube.
+Para experimentares os exercícios 9 a 12, a pasta `revisao-js` precisa de um servidor de teste, que responde com os jogos do clube.
 
 1. Na pasta `revisao-js`, instala o Express.
 
@@ -234,7 +236,7 @@ Para experimentares os exercícios 8 a 10, a pasta `revisao-js` precisa de um se
 
    ```js
    // servidor.js: um servidor de teste, que responde com os jogos do clube.
-   // Serve só para os exercícios 8 a 10.
+   // Serve só para os exercícios 9 a 12.
    import express from "express";
    import { jogos } from "./jogos.js";
 
@@ -243,6 +245,11 @@ Para experimentares os exercícios 8 a 10, a pasta `revisao-js` precisa de um se
    // GET /api/jogos: a lista dos jogos, em JSON.
    app.get("/api/jogos", (req, res) => {
      res.json(jogos);
+   });
+
+   // GET /api/avaria: imita uma avaria do servidor, com o código 500.
+   app.get("/api/avaria", (req, res) => {
+     res.status(500).json({ erro: "Erro interno do servidor" });
    });
 
    // Qualquer outro pedido: 404, com a mensagem de erro em JSON.
@@ -261,12 +268,12 @@ Para experimentares os exercícios 8 a 10, a pasta `revisao-js` precisa de um se
 
 3. Num segundo terminal, também na pasta `revisao-js`, liga-o com `node servidor.js`. Deve aparecer `Servidor de teste em http://localhost:3000`. Se aparecer `Não foi possível ligar o servidor de teste`, outro servidor teu está a usar a porta 3000: desliga-o com Ctrl+C no terminal dele e volta a ligar este. Para desligar o servidor de teste, carrega em Ctrl+C no terminal dele.
 
-### Exercício 8: o que devolve uma função async
+### Exercício 9: o que devolve uma função async
 
-Cria o `exercicio8.js` com este código, que vai buscar os jogos ao servidor de teste:
+Cria o `exercicio9.js` com este código, que vai buscar os jogos ao servidor de teste:
 
 ```js
-// exercicio8.js: o que devolve uma função async.
+// exercicio9.js: o que devolve uma função async.
 async function carregarJogos() {
   const resposta = await fetch("http://localhost:3000/api/jogos");
   const jogos = await resposta.json();
@@ -292,12 +299,12 @@ O `await` espera pela promessa e dá o que veio dentro dela.
 
 </details>
 
-### Exercício 9: os três finais de um pedido
+### Exercício 10: os três finais de um pedido
 
-Cria o `exercicio9.js` com este código. Esta versão da função verifica a resposta, e quem a chama trata os erros:
+Cria o `exercicio10.js` com este código. Esta versão da função verifica a resposta, e quem a chama trata os erros:
 
 ```js
-// exercicio9.js: os três finais possíveis de um pedido.
+// exercicio10.js: os três finais possíveis de um pedido.
 async function carregarJogos(caminho) {
   const resposta = await fetch(`http://localhost:3000${caminho}`);
   if (!resposta.ok) {
@@ -334,30 +341,51 @@ Em cada situação, pergunta-te se chegou alguma resposta do servidor.
 
 </details>
 
-### Exercício 10: os títulos que vêm do servidor
+### Exercício 11: pedir os jogos
 
-Num ficheiro `exercicio10.js`, escreve a função `mostrarDisponiveis(caminho)`. Pede os jogos ao servidor de teste e mostra na consola os títulos dos que estão disponíveis, com a função do exercício 7. Quando o pedido corre mal, mostra uma mensagem que diz o que se passou. Quem a chama não tem de tratar erro nenhum: chamas a função numa linha, sem `try` à volta. Podes copiar para aqui o que te servir do exercício 9.
+Num ficheiro `exercicio11.js`, escreve a função `pedirJogos(caminho)`, que pede os jogos ao servidor de teste e devolve a lista. Quando o pedido corre mal, seja qual for a razão, a função devolve `null`, e o programa não para com um erro.
 
-| Situação | O que mostra |
+| Situação | O que devolve |
 | --- | --- |
-| o servidor ligado, e `mostrarDisponiveis("/api/jogos")` | os quatro títulos |
-| o servidor ligado, e `mostrarDisponiveis("/api/jogo")` | uma mensagem com o código 404 |
-| o servidor desligado | uma mensagem a dizer, por palavras tuas, que o servidor não respondeu; `fetch failed` não chega |
-
-Em cada caso aparece uma só mensagem, e o programa nunca para com um erro do Node.
+| o servidor ligado, e `pedirJogos("/api/jogos")` | a lista, com 6 jogos |
+| o servidor ligado, e `pedirJogos("/api/jogo")`, que dá 404 | `null` |
+| o servidor ligado, e `pedirJogos("/api/avaria")`, que dá 500 | `null` |
+| o servidor desligado | `null` |
 
 Rever: [Fetch e AJAX: tratar erros](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/17-Fetch-AJAX.md#4-tratar-erros-rede-vs-http) e [Exceções: erros assíncronos](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/12-Excecoes.md#7-erros-assíncronos-promessas-e-asyncawait).
 
 <details>
 <summary>Pista</summary>
 
-No exercício 9, quem lança o erro e quem o apanha estão em sítios diferentes. Que sítio tem de os apanhar aqui, para quem chama a função não ter de o fazer?
+No exercício 10, quem lança o erro e quem o apanha estão em sítios diferentes. Que sítio tem de os apanhar aqui, para quem chama a função não ter de o fazer?
+
+</details>
+
+### Exercício 12: os títulos que vêm do servidor
+
+Num ficheiro `exercicio12.js`, escreve a função `mostrarDisponiveis(caminho)`. Pede os jogos ao servidor de teste e mostra na consola os títulos dos que estão disponíveis, com a função do exercício 8. Quando o pedido corre mal, mostra uma mensagem que diz o que se passou. Quem a chama não tem de tratar erro nenhum: chamas a função numa linha, sem `try` à volta. Podes copiar para aqui o que te servir do exercício 11.
+
+| Situação | O que mostra |
+| --- | --- |
+| o servidor ligado, e `mostrarDisponiveis("/api/jogos")` | os quatro títulos |
+| o servidor ligado, e `mostrarDisponiveis("/api/jogo")` | uma mensagem com o código que o servidor respondeu, 404 |
+| o servidor ligado, e `mostrarDisponiveis("/api/avaria")` | a mesma mensagem, com 500 |
+| o servidor desligado, com qualquer caminho | uma mensagem a dizer, por palavras tuas, que o servidor não respondeu; `fetch failed` não chega |
+
+Quando o pedido corre mal, aparece uma só mensagem, e o programa nunca para com um erro do Node.
+
+Rever: [Fetch e AJAX: tratar erros](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/17-Fetch-AJAX.md#4-tratar-erros-rede-vs-http) e [Exceções: erros assíncronos](https://github.com/NunoMACastro/edu-docs-2ig-js-guias-2526/blob/8cf6ade3cf3d4508ea0fb4fbc5b2bedb29869a8f/JavaScript/12-Excecoes.md#7-erros-assíncronos-promessas-e-asyncawait).
+
+<details>
+<summary>Pista</summary>
+
+No exercício 11, os dois erros davam o mesmo `null`. Aqui, cada um tem a sua mensagem. Em que linha da função ficas a saber que o servidor respondeu com um erro? E em que linha ficas a saber que ninguém respondeu?
 
 </details>
 
 ## Parte C, opcional: React e formulários
 
-Esta parte faz-se em papel: lês o componente e escreves as correções numa folha. Os três exercícios usam este componente, que devia deixar escrever o nome de um jogo e acrescentá-lo a uma lista de desejos. Tem dois erros que se notam quando o usas, e que vais encontrar nos exercícios 11 e 12.
+Esta parte faz-se em papel: lês o componente e escreves as correções numa folha. Os três exercícios usam este componente, que devia deixar escrever o nome de um jogo e acrescentá-lo a uma lista de desejos. Tem dois erros que se notam quando o usas, e que vais encontrar nos exercícios 13 e 14.
 
 ```jsx
 import { useState } from "react";
@@ -388,7 +416,7 @@ export default function ListaDeDesejos() {
 }
 ```
 
-### Exercício 11: a lista que rebenta
+### Exercício 13: a lista que rebenta
 
 Escreve-se "Tetris" na caixa e carrega-se em "Acrescentar". A página fica em branco, e a consola do browser mostra um erro com `desejos.map is not a function`.
 
@@ -405,7 +433,7 @@ Se tiveres o computador, corre esta linha num ficheiro, com o `node`: `console.l
 
 </details>
 
-### Exercício 12: a caixa que não se esvazia
+### Exercício 14: a caixa que não se esvazia
 
 Com a linha corrigida, a lista já mostra o Tetris. Mas a caixa de texto continua a dizer "Tetris", apesar do `setTitulo("")`. Explica porquê, e reescreve a linha do `input` corrigida.
 
@@ -418,7 +446,7 @@ Pergunta-te de onde é que a caixa vai buscar o texto que mostra.
 
 </details>
 
-### Exercício 13: a lista vazia
+### Exercício 15: a lista vazia
 
 Enquanto a lista não tem nenhum jogo, a página deve mostrar a frase "Ainda não escolheste nenhum jogo." no lugar da lista. Escreve o JSX que faz isto e diz em que sítio do componente o pões.
 
@@ -439,9 +467,10 @@ Num ficheiro `desafio1.js`, escreve a função `maisRequisitado(lista)`, que dev
 
 ## Critérios de conclusão
 
-- O `npm run ola` escreve a frase do exercício 1, e os exercícios 2 a 7 correm.
-- Nos exercícios 4, 5 e 7, as funções dão o valor certo também com o `id` que não existe e com a lista vazia.
-- O `respostas-01.md` tem as respostas dos exercícios 1, 2, 3, 4, 6, 8 e 9, com as três linhas do 8.
-- No exercício 10, as três situações mostram o que a tabela diz.
+- O `npm run ola` escreve a frase do exercício 1, e os exercícios 2 a 8 correm.
+- Nos exercícios 4, 5 e 8, as funções dão o valor certo também com o `id` que não existe e com a lista vazia.
+- O `respostas-01.md` tem as respostas dos exercícios 1, 2, 3, 4, 9 e 10, com as três linhas do 9.
+- A `totalDeRequisicoes` está escrita só no `estatisticas.js`.
+- Nos exercícios 11 e 12, as quatro situações dão o que as tabelas dizem.
 
 ![Rodapé](../../imagens/rodape.png)
